@@ -17,11 +17,13 @@ conclusions:
       type: OpenstackWarning
       message: >-
         Historical keepalived logs record {count} FAULT transition(s) for VRRP
-        instance(s) {instances}, reducing virtual IP redundancy during those
-        faults. Please inspect preceding interface/script errors in
-        /var/log/syslog*. Please check which peer holds the virtual IPs from
-        keepalived.conf using 'ip address' in the instance's namespace ('ip
-        netns exec NAMESPACE ip address' for Neutron routers).
+        instance(s) {instances}, reducing virtual IP redundancy. Please inspect
+        preceding interface/script errors in /var/log/syslog* and, for Neutron
+        routers, please see neutron-l3ha and
+        agent-checks.neutron-l3ha.keepalived.transitions in the openstack
+        summary, if present. Please check which peer holds the keepalived.conf
+        virtual IPs using 'ip address' in the instance's namespace ('ip netns
+        exec NAMESPACE ip address' for Neutron routers).
       format-dict:
         count: '@checks.vrrp_fault.search.num_results'
         instances: '@checks.vrrp_fault.search.results_group_2:unique_comma_join'
