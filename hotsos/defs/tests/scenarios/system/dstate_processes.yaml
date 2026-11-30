@@ -1,0 +1,20 @@
+data-root:
+  files:
+    ps: |
+      USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+      root         1  0.0  0.1 169000 11000 ?        Ss   Feb09   0:05 /sbin/init
+      root       512  0.0  0.0      0     0 ?        D    Feb09   0:12 [jbd2/vda1-8]
+      mysql     1200  1.0  2.0 800000 160000 ?       Dl   16:11   2:30 /usr/sbin/mysqld
+      www-data   900  0.2  0.5  50000 20000 ?        R    16:10   0:01 /usr/sbin/apache2
+raised-issues:
+  SystemWarning: >-
+    Found 2 process(es) in uninterruptible sleep (D) state: 1200
+    (/usr/sbin/mysqld), 512 ([jbd2/vda1-8]). This usually means a process is
+    blocked waiting on I/O (e.g. slow or failing storage, NFS, or a hardware
+    fault) and can lead to high load or an unresponsive system. Restored I/O
+    should take the process out of this state otherwise a reboot is the only
+    way as these processes cannot be killed. Please investigate the underlying
+    I/O or hardware issue causing these processes to remain in D state by
+    checking dmesg for messages related to storage, determining what
+    I/O resources the process is using with sudo lsof -p<pid> and seeing
+    if there is a correlation between the two.

@@ -1,0 +1,8 @@
+target-name: dstate_processes.yaml
+data-root:
+  files:
+    ps: |
+      USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+      root         1  0.0  0.1 169000 11000 ?        Ss   Feb09   0:05 /sbin/init
+      www-data   900  0.2  0.5  50000 20000 ?        R    16:10   0:01 /usr/sbin/apache2
+raised-issues:  # none expected

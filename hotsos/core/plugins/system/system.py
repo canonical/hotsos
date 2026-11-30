@@ -169,6 +169,22 @@ class SystemBase():
         return False
 
     @cached_property
+    def dstate_processes(self):
+        """ Return a sorted list of processes currently in uninterruptible
+        sleep (D) state, as '<pid> (<command>)' strings.
+        """
+        procs = []
+        for line in CLIHelper().ps():
+            # columns: USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND
+            cols = line.split(None, 10)
+            if len(cols) < 11 or not cols[7].startswith('D'):
+                continue
+
+            procs.append(f"{cols[1]} ({cols[10].split()[0]})")
+
+        return sorted(procs)
+
+    @cached_property
     def ubuntu_pro_status(self):
         """Parse and retrieve Ubuntu Pro status
 
