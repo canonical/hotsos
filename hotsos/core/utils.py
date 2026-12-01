@@ -148,3 +148,29 @@ class PathFinderBase:
                     return path
 
         return None
+
+
+class MultiPathFinderBase:
+    """
+    Expands glob paths, including recursive (**) ones, into every path that
+    exists. Unlike PathFinderBase this returns all matches rather than the
+    first.
+    """
+    @property
+    @abc.abstractmethod
+    def paths(self):
+        """ This must be implemented and return a list of root locations to
+        use when searching for a given subpath. """
+
+    def resolve(self, subpath):
+        """
+        Return a sorted list of paths, relative to data_root, matching subpath
+        beneath any of the roots.
+        """
+        found = set()
+        for root in self.paths:
+            pattern = os.path.join(HotSOSConfig.data_root, root, subpath)
+            for abspath in glob.glob(pattern, recursive=True):
+                found.add(os.path.relpath(abspath, HotSOSConfig.data_root))
+
+        return sorted(found)
