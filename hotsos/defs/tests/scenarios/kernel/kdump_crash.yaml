@@ -1,0 +1,50 @@
+target-name: kdump_crash.yaml
+data-root:
+  files:
+    sos_commands/apport/ls_-alZR_.var.crash: |
+      /var/crash:
+      total 160
+      drwxrwxrwt  6 root root ?  4096 Feb 10 16:58 .
+      drwxr-xr-x 15 root root ?  4096 Jun 30 15:34 ..
+      drwxr-xr-x  2 root root ?  4096 Feb  1 12:05 202202011200
+      drwxr-xr-x  2 root root ?  4096 Feb 10 13:31 202202101327
+      drwxr-xr-x  2 root root ?  4096 Feb 10 13:48 202202101344
+      drwxr-xr-x  2 root root ?  4096 Feb 10 14:05 202202101400
+      -rw-r-----  1 root root ? 62264 Feb 10 13:37 linux-image-5.15.0-186-generic-202202101327.crash
+
+      /var/crash/202202011200:
+      total 7417440
+      drwxr-xr-x 2 root root ?       4096 Feb  1 12:05 .
+      drwxrwxrwt 6 root root ?       4096 Feb 10 16:58 ..
+      -rw------- 1 root root ?     219411 Feb  1 12:05 dmesg.202202011200
+      -rw------- 1 root root ? 7595221228 Feb  1 12:05 dump.202202011200
+
+      /var/crash/202202101327:
+      total 7417440
+      drwxr-xr-x 2 root root ?       4096 Feb 10 13:31 .
+      drwxrwxrwt 5 root root ?       4096 Feb 10 16:58 ..
+      -rw------- 1 root root ?     219411 Feb 10 13:31 dmesg.202202101327
+      -rw------- 1 root root ? 7595221228 Feb 10 13:31 dump.202202101327
+
+      /var/crash/202202101344:
+      total 7322964
+      drwxr-xr-x 2 root root ?       4096 Feb 10 13:48 .
+      drwxrwxrwt 5 root root ?       4096 Feb 10 16:58 ..
+      -rw------- 1 root root ?     221248 Feb 10 13:48 dmesg.202202101344
+      -rw------- 1 root root ? 7498477336 Feb 10 13:48 dump.202202101344
+
+      /var/crash/202202101400:
+      total 7299764
+      drwxr-xr-x 2 root root ?       4096 Feb 10 14:05 .
+      drwxrwxrwt 5 root root ?       4096 Feb 10 16:58 ..
+      -rw------- 1 root root ?     217435 Feb 10 14:05 dmesg.202202101400
+      -rw------- 1 root root ? 7474722459 Feb 10 14:05 dump.202202101400
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  KernelError: >-
+    The kernel crashed 3 time(s) in the last 168 hours and kdump saved
+    crash data in /var/crash (202202101327, 202202101344, 202202101400).
+    Please inspect the dmesg.<timestamp> file in each crash directory to
+    identify the cause of the panic; where only dump.<timestamp> was
+    saved, please analyse it with the crash utility.

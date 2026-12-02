@@ -403,6 +403,7 @@ class TestCommandAffinity(utils.BaseTestCase):
                         'kubectl_logs',
                         'smartctl_all',
                         'ss_peaonmi',
+                        'ls_alZR_var_crash',
                         ])
         self.assertEqual(cmd_no_output, expected)
         self.assertEqual(skipped, set())

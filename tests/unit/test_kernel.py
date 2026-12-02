@@ -452,6 +452,28 @@ class TestKernelInfo(TestKernelBase):
         actual = self.part_output_to_actual(inst.output)
         self.assertEqual(actual, expected)
 
+    @utils.create_data_root(
+        {'sos_commands/apport/ls_-alZR_.var.crash':
+         '/var/crash:\n'
+         'drwxr-xr-x 2 root root ? 4096 Nov  1 12:05 202111011200\n'
+         'drwxr-xr-x 2 root root ? 4096 Feb  9 10:35 202202091030\n'
+         'drwxr-xr-x 2 root root ? 4096 Feb  9 11:00 202202091100\n'
+         '\n'
+         '/var/crash/202111011200:\n'
+         '-rw------- 1 root root ? 120K Nov  1 12:05 dmesg.202111011200\n'
+         '-rw------- 1 root root ? 312M Nov  1 12:05 dump.202111011200\n'
+         '\n'
+         '/var/crash/202202091030:\n'
+         '-rw------- 1 root root ? 120K Feb  9 10:35 dmesg.202202091030\n'
+         '\n'
+         '/var/crash/202202091100:\n'},
+        copy_from_original=['sos_commands/date/date'])
+    def test_summary_kdump(self):
+        """Test kernel summary lists all kdump crash dumps."""
+        self.assertEqual(summary.KernelSummary.summary_kdump(),
+                         ['202111011200',
+                          '202202091030 (incomplete - no dump file)'])
+
 
 class TestKernelMemoryInfo(TestKernelBase):
     """ Unit tests for kernel memory info. """
