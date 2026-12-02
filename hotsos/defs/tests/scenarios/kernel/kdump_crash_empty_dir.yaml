@@ -1,0 +1,17 @@
+target-name: kdump_crash.yaml
+data-root:
+  files:
+    sos_commands/apport/ls_-alZR_.var.crash: |
+      /var/crash:
+      total 12
+      drwxrwxrwt  3 root root ?  4096 Feb 10 10:35 .
+      drwxr-xr-x 15 root root ?  4096 Jun 30 15:34 ..
+      drwxr-xr-x  2 root root ?  4096 Feb 10 10:35 202202101030
+
+      /var/crash/202202101030:
+      total 8
+      drwxr-xr-x 2 root root ?  4096 Feb 10 10:35 .
+      drwxrwxrwt 3 root root ?  4096 Feb 10 10:35 ..
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:

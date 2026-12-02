@@ -1,0 +1,20 @@
+checks:
+  has_recent_kdump:
+    property:
+      path: hotsos.core.plugins.kernel.KdumpCrashes.recent
+      ops: [[length_hint]]
+conclusions:
+  recent_kdump:
+    decision: has_recent_kdump
+    raises:
+      type: KernelError
+      message: >-
+        The kernel crashed {num} time(s) in the last {hours} hours and kdump saved
+        crash data in /var/crash ({crashes}). Please inspect the
+        dmesg.<timestamp> file in each crash directory to identify the cause
+        of the panic; where only dump.<timestamp> was saved, please analyse
+        it with the crash utility.
+      format-dict:
+        num: '@checks.has_recent_kdump.requires.value_actual:len'
+        hours: hotsos.core.plugins.kernel.KdumpCrashes.recent_hours
+        crashes: 'hotsos.core.plugins.kernel.KdumpCrashes.recent:unique_comma_join'

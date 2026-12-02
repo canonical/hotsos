@@ -3,6 +3,7 @@ import re
 from hotsos.core.host_helpers import SYSCtlFactory
 from hotsos.core.plugins.kernel.common import KernelChecks
 from hotsos.core.plugins.kernel.config import SystemdConfig
+from hotsos.core.plugins.kernel.kdump import KdumpCrashes
 from hotsos.core.plugins.kernel.memory import MemoryChecks
 from hotsos.core.plugins.kernel.net import (
     NetStatTCP,
@@ -223,3 +224,9 @@ class KernelSummary(KernelChecks):
     def summary_network(self):
         """Return network context datapoints relevant to kernel checks."""
         return self.network_info() or None
+
+    @staticmethod
+    @summary_entry("kdump", 6)
+    def summary_kdump():
+        """Return all kernel crash dumps found in /var/crash."""
+        return KdumpCrashes().summary or None

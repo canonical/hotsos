@@ -1,0 +1,32 @@
+target-name: kdump_crash.yaml
+data-root:
+  files:
+    sos_commands/apport/ls_-alZR_.var.crash: |
+      /var/crash:
+      total 16
+      drwxrwxrwt  4 root root ?  4096 Feb 10 10:35 .
+      drwxr-xr-x 15 root root ?  4096 Jun 30 15:34 ..
+      drwxr-xr-x  2 root root ?  4096 Feb 10 02:10 202202100205
+      drwxr-xr-x  2 root root ?  4096 Feb 10 10:35 202202101030
+
+      /var/crash/202202100205:
+      total 7417440
+      drwxr-xr-x 2 root root ?       4096 Feb 10 02:10 .
+      drwxrwxrwt 4 root root ?       4096 Feb 10 10:35 ..
+      -rw------- 1 root root ?     118411 Feb 10 02:10 dmesg.202202100205
+      -rw------- 1 root root ? 7595221228 Feb 10 02:10 dump.202202100205
+
+      /var/crash/202202101030:
+      total 124
+      drwxr-xr-x 2 root root ?       4096 Feb 10 10:35 .
+      drwxrwxrwt 4 root root ?       4096 Feb 10 10:35 ..
+      -rw------- 1 root root ?     120248 Feb 10 10:35 dmesg.202202101030
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  KernelError: >-
+    The kernel crashed 2 time(s) in the last 168 hours and kdump saved crash
+    data in /var/crash (202202100205, 202202101030). Please inspect the
+    dmesg.<timestamp> file in each crash directory to identify the cause
+    of the panic; where only dump.<timestamp> was saved, please analyse it
+    with the crash utility.
