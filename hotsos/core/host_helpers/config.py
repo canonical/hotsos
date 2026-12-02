@@ -91,6 +91,11 @@ class IniConfigBase(ConfigBase):
     def __bool__(self):
         return self.config is not None
 
+    @property
+    def loaded(self):
+        """ Returns True when the config file was successfully loaded. """
+        return self.config is not None
+
     @staticmethod
     def bool_str(val):
         """ Convert string 'true'/'false' to bool, else pass through. """
@@ -166,16 +171,24 @@ class IniConfigBase(ConfigBase):
 
     def _load(self):
         if not self.exists:
-            log.debug("config file %s does not exist", self.path)
+            log.info("config file %s does not exist", self.path)
             self.config = None
             return
 
         self.config = configparser.ConfigParser(strict=False)
         try:
             parsed = self.config.read(self.path)
-        except configparser.ParsingError as exc:
-            log.warning("failed to read config file '%s': %s", self.path, exc)
-            self.config = None
+        except configparser.ParsingError:
+            log.warning("failed to read config file '%s' - retrying with "
+                        "allow_no_value=True", self.path)
+            self.config = configparser.ConfigParser(strict=False,
+                                                    allow_no_value=True)
+            try:
+                parsed = self.config.read(self.path)
+            except configparser.ParsingError as exc:
+                log.warning("failed to read config file '%s' even with "
+                            "permissive options: %s", self.path, exc)
+                self.config = None
         else:
             if self.path not in parsed:
                 log.warning("cannot parse config file '%s'", self.path)

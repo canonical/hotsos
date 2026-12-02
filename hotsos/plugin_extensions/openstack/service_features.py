@@ -90,7 +90,7 @@ class ServiceFeatureChecks(OpenstackBase, OpenStackChecks):
         installed = {name: service for name, service in
                      self.project_catalog.all.items()
                      if service.installed and 'main' in service.config and
-                     service.config['main'].exists}
+                     service.config['main'].loaded}
         for name, service in installed.items():
             debug_enabled = service.config['main'].get('debug',
                                                        section="DEFAULT")
@@ -107,6 +107,10 @@ class ServiceFeatureChecks(OpenstackBase, OpenStackChecks):
                 cfg = service.config[module]
                 if not cfg.exists:
                     log.debug("%s not found - skipping features", cfg.path)
+                    continue
+
+                if not cfg.loaded:
+                    log.debug("%s not loaded - skipping features", cfg.path)
                     continue
 
                 module_features = self._get_module_features(name, module,
