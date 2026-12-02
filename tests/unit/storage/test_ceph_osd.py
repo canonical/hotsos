@@ -23,6 +23,19 @@ osd journal size = 1024
 filestore xattr use omap = true
 """
 
+# Newer sosreport ps axo output includes a PSR (processor) column between
+# PRI and ADDR so that threads can be mapped to the CPU they are running on.
+# The etime lookup must not depend on a fixed column offset for the lstart
+# field since its position shifts depending on whether PSR is present.
+PS_AXO_FLAGS_PSR_OSD = (
+    "F S   UID     PID    PPID    PGID     SID CLS PRI PSR ADDR    SZ "
+    "WCHAN                                 STARTED TT           TIME CMD\n"
+    "4 S 64045 1113152       1 1113152 1113152  TS  19   2    - 267116 "
+    "futex_wait_queue_me Thu Feb 10 09:32:05 2022 ?        00:02:07 "
+    "/usr/bin/ceph-osd -f --cluster ceph --id 0 --setuser ceph "
+    "--setgroup ceph\n"
+)
+
 
 class StorageCephOSDTestsBase(utils.BaseTestCase):
     """ Custom test case that sets the storage plugin context. """
@@ -174,6 +187,17 @@ class TestCephOSDChecks(StorageCephOSDTestsBase):
         """Test OSD devtype when the OSD has no device class."""
         self.assertIsNone(ceph.daemon.CephOSD(0).devtype)
 
+    @utils.create_data_root(
+        {'sos_commands/process/ps_axo_flags_state_uid_pid_ppid_pgid_sid_'
+         'cls_pri_psr_addr_sz_wchan_20_lstart_tty_time_cmd':
+         PS_AXO_FLAGS_PSR_OSD})
+    def test_osd_etime_ps_axo_flags_psr_variant(self):
+        """Test etime is correctly parsed from a ps axo row that includes
+        the newer PSR column, so that the lstart timestamp is not located
+        via a fixed column offset (which would break once PSR is added).
+        """
+        self.assertEqual(ceph.daemon.CephOSD(0).etime, '0d:6h:47m:12s')
+
 
 class TestCephOSDSummary(StorageCephOSDTestsBase):
     """ Unit tests for Ceph osd summary. """
@@ -189,6 +213,7 @@ class TestCephOSDSummary(StorageCephOSDTestsBase):
         expected = {0: {
                     'dev': f'/dev/mapper/crypt-{fsid}',
                     'fsid': fsid,
+                    'etime': '0d:6h:47m:12s',
                     'rss': '317M'}}
         inst = ceph_summary.CephSummary()
         actual = self.part_output_to_actual(inst.output)

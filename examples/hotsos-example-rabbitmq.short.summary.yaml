@@ -1,6 +1,12 @@
 potential-issues:
   system:
     SystemWarnings:
+      - 'Found 1 thread(s)/process(es) in uninterruptible sleep (D) state: 124847
+        (lxd). This usually means a process is blocked waiting on I/O and can lead
+        to an unresponsive system. These processes cannot be killed but will recover
+        once I/O is restored. Please investigate the underlying I/O or hardware issue
+        by checking dmesg for messages related to storage, determining what I/O resources
+        the process is using with sudo lsof -p<pid> and looking for a correlation.'
       - Unattended upgrades are enabled which can lead to uncontrolled changes to
         this environment. If maintenance windows are required please consider disabling
         unattended upgrades.

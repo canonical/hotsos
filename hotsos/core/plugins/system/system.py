@@ -170,17 +170,22 @@ class SystemBase():
 
     @cached_property
     def dstate_processes(self):
-        """ Return a sorted list of processes currently in uninterruptible
-        sleep (D) state, as '<pid> (<command>)' strings.
+        """ Return a sorted list of processes that have at least one thread in
+        uninterruptible sleep (D) state, as '<pid> (<command>)' strings.
+
+        We use ps -elfL since it reports state, pid and command for every
+        thread, unlike ps auxwwwm (used by sosreport for 'ps') which leaves
+        pid and command blank on thread lines.
         """
-        procs = []
-        for line in CLIHelper().ps():
-            # columns: USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND
-            cols = line.split(None, 10)
-            if len(cols) < 11 or not cols[7].startswith('D'):
+        procs = set()
+        for line in CLIHelper().ps_elfl():
+            # columns: F S UID PID PPID LWP C NLWP PRI NI ADDR SZ WCHAN STIME
+            #          TTY TIME CMD
+            cols = line.split(None, 16)
+            if len(cols) < 17 or cols[1] != 'D':
                 continue
 
-            procs.append(f"{cols[1]} ({cols[10].split()[0]})")
+            procs.add(f"{cols[3]} ({cols[16].split()[0]})")
 
         return sorted(procs)
 

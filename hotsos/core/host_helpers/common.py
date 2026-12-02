@@ -187,9 +187,10 @@ class ServiceManagerBase(abc.ABC):
 
 def get_ps_axo_flags_available():
     """ Path to the ps axo flags sosreport file, if present. """
+    # Newer sosreport adds a psr column after pri, hence the glob after pri_.
     path = os.path.join(HotSOSConfig.data_root,
                         "sos_commands/process/ps_axo_flags_state_"
-                        "uid_pid_ppid_pgid_sid_cls_pri_addr_sz_wchan*_lstart_"
+                        "uid_pid_ppid_pgid_sid_cls_pri_*addr_sz_wchan*_lstart_"
                         "tty_time_cmd")
     _paths = []
     for path in glob.glob(path):
@@ -199,7 +200,7 @@ def get_ps_axo_flags_available():
         return None
 
     # strip data_root since it will be prepended later
-    return _paths[0].partition(HotSOSConfig.data_root)[2]
+    return os.path.relpath(_paths[0], HotSOSConfig.data_root)
 
 
 @dataclass

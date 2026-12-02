@@ -8,6 +8,7 @@ from hotsos.core.host_helpers.cli import (
     catalog,
     common as cli_common,
 )
+from hotsos.core.host_helpers.common import get_ps_axo_flags_available
 
 from .. import utils
 
@@ -66,6 +67,14 @@ class TestCLIHelper(utils.BaseTestCase):
 
         self.assertEqual(host_cli.CLIHelper().ps(), out)
         self.assertFalse(mock_subprocess.called)
+
+    def test_ps_axo_flags_psr_variant(self):
+        """Test newer sosreport ps axo file (with psr column) is found."""
+        HotSOSConfig.data_root = os.path.join(utils.TESTS_DIR,
+                                              'fake_data_root/sunbeam')
+        self.assertTrue(get_ps_axo_flags_available().endswith(
+            'cls_pri_psr_addr_sz_wchan_20_lstart_tty_time_cmd'))
+        self.assertNotEqual(host_cli.CLIHelper().ps_axo_flags(), [])
 
     def test_get_date_local(self):
         """Test date returns a string on live system."""
@@ -373,7 +382,6 @@ class TestCommandAffinity(utils.BaseTestCase):
                         'ceph_config_dump_json_decoded',
                         'ceph_daemon_osd_version',
                         'ceph_report_json_decoded',
-                        'ps_axo_flags',
                         'docker_images',
                         'ovn_nbctl_list',
                         'pacemaker_crm_status',
@@ -427,6 +435,8 @@ class TestCommandAffinity(utils.BaseTestCase):
                         'ovs_vsctl_list',
                         'ovs_vsctl_list_br',
                         'ps',
+                        'ps_axo_flags',
+                        'ps_elfl',
                         'pro_status',
                         'snap_list_all',
                         'sysctl_all',

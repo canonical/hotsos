@@ -94,7 +94,10 @@ class CephDaemonBase():
         for cmd in ps_info:
             ret = re.compile(rf".+\s+.+--id {self.id}\s+.+").match(cmd)
             if ret:
-                osd_start = ' '.join(cmd.split()[13:17])
+                # Locate lstart by pattern since the number of columns before
+                # it varies with sosreport version (psr was added to ps axo).
+                start = re.search(r"\w{3}\s+\d+\s+\d\d:\d\d:\d\d\s+\d{4}", cmd)
+                osd_start = ' '.join(start.group(0).split()) if start else None
                 if self.date_in_secs and osd_start:
                     osd_start_secs = self.get_date_secs(datestring=osd_start)
                     osd_uptime_secs = self.date_in_secs - osd_start_secs
