@@ -807,6 +807,38 @@ class TestOpenstackServiceFeatures(TestOpenstackBase):
                                         True}}}
         self.assertEqual(actual["features"], expected)
 
+    @utils.create_data_root({'etc/neutron/neutron.conf':
+                             ('[DEFAULT]\n'
+                              'debug = True\n'
+                              '[AGENT]\n'
+                              'availability_zone = nova\n'),
+                             # Missing section header - this cannot be
+                             # recovered from even with the config loader's
+                             # allow_no_value=True fallback, so it should be
+                             # reported as not loaded and its features
+                             # (including defaults) must be skipped.
+                             'etc/neutron/dhcp_agent.ini':
+                             'enable_metadata_network = true\n',
+                             'etc/neutron/l3_agent.ini':
+                             '[DEFAULT]\nagent_mode = dvr_snat\n'},
+                            copy_from_original=['sos_commands/systemd',
+                                                'sos_commands/dpkg'])
+    def test_get_service_features_skips_unloaded_module_config(self):
+        """
+        Test that a module config file that fails to load (even with the
+        permissive fallback) is skipped, along with any of its associated
+        default feature values, while other modules with valid config are
+        still reported.
+        """
+        inst = service_features.ServiceFeatureChecks()
+        actual = self.part_output_to_actual(inst.output)
+        expected = {'neutron': {'main': {'debug': True,
+                                         'availability_zone': 'nova'},
+                                'l3-agent': {'agent_mode': 'dvr_snat'}}}
+        actual_features = actual["features"]
+        self.assertEqual(actual_features, expected)
+        self.assertNotIn('dhcp-agent', actual_features['neutron'])
+
 
 class TestOpenstackCPUPinning(TestOpenstackBase):
     """ Unit tests for OpenStack Nova cpu pinning. """
