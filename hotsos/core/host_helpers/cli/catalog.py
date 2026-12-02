@@ -197,8 +197,12 @@ class CommandCatalog(UserDict):
                  # supported in sos at some point.
                  FileCmd('sos_commands/pebble/pebble_services')],
             'ps':
-                [BinCmd('ps auxwww'),
+                [BinCmd('ps auxwwwm'),
                  FileCmd('ps')],
+            # Lists every thread (LWP) with its own state, pid and command.
+            'ps_elfl':
+                [BinCmd('ps -elfL'),
+                 FileCmd('sos_commands/process/ps_-elfL')],
             'ps_axo_flags':
                 [BinCmd('ps axo flags,state,uid,pid,ppid,pgid,sid,cls,'
                         'pri,addr,sz,wchan:20,lstart,tty,time,cmd'),

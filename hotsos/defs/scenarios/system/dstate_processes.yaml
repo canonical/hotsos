@@ -9,16 +9,13 @@ conclusions:
     raises:
       type: SystemWarning
       message: >-
-        Found {num_procs} process(es) in uninterruptible sleep (D) state: {procs}.
-        This usually means a process is blocked waiting on I/O (e.g. slow or
-        failing storage, NFS, or a hardware fault) and can lead to high
-        load or an unresponsive system. Restored I/O should take the process
-        out of this state otherwise a reboot is the only way as these processes
-        cannot be killed. Please investigate the underlying
-        I/O or hardware issue causing these processes to remain in D state by
-        checking dmesg for messages related to storage, determining what
-        I/O resources the process is using with sudo lsof -p<pid> and seeing
-        if there is a correlation between the two.
+        Found {num_procs} thread(s)/process(es) in uninterruptible sleep (D)
+        state: {procs}. This usually means a process is blocked waiting on I/O
+        and can lead to an unresponsive system. These processes cannot be
+        killed but will recover once I/O is restored. Please investigate the
+        underlying I/O or hardware issue by checking dmesg for messages related
+        to storage, determining what I/O resources the process is using with
+        sudo lsof -p<pid> and looking for a correlation.
       format-dict:
         num_procs: '@checks.has_dstate_processes.requires.value_actual:len'
         procs: '@checks.has_dstate_processes.requires.value_actual:comma_join'

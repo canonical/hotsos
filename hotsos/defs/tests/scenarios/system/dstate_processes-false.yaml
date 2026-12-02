@@ -1,8 +1,9 @@
 target-name: dstate_processes.yaml
 data-root:
   files:
-    ps: |
-      USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
-      root         1  0.0  0.1 169000 11000 ?        Ss   Feb09   0:05 /sbin/init
-      www-data   900  0.2  0.5  50000 20000 ?        R    16:10   0:01 /usr/sbin/apache2
+    sos_commands/process/ps_-elfL: |
+      F S UID          PID    PPID     LWP  C NLWP PRI  NI ADDR SZ WCHAN  STIME TTY          TIME CMD
+      4 S root           1 1       1  0    1  80   0 - 43796 -      Feb09 ?        00:00:01 /sbin/init
+      4 S mysql       1200 1    1200  0    2  80   0 - 43796 -      16:11 ?        00:00:01 /usr/sbin/mysqld
+      4 R mysql       1200 1    1201  0    2  80   0 - 43796 -      16:11 ?        00:00:01 /usr/sbin/mysqld
 raised-issues:  # none expected
