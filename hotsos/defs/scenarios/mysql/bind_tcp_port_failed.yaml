@@ -1,0 +1,22 @@
+checks:
+  bind-failed:
+    input: var/log/mysql/error.log
+    search:
+      expr: '(\d{4}-\d{2}-\d{2})T([\d:]+)\.\d+(?:Z|[+-]00:00) \d+ \[ERROR\] (?:\[MY-010262\] \[Server\] )?Can\x27t start server: Bind on TCP/IP port: (.+)'
+      constraints:
+        search-result-age-hours: 24
+conclusions:
+  mysql-bind-tcp-port-failed:
+    decision: bind-failed
+    raises:
+      type: MySQLWarning
+      message: >-
+        MySQL logged {count} TCP port bind failure(s) on {dates}
+        ({errors}). Each failure prevented that instance from starting.
+        Please check /var/log/mysql/error.log and the configured MySQL bind address.
+        Please use 'ss -ltnp' to check for a listener on the configured port.
+        Please see services in the mysql summary.
+      format-dict:
+        count: '@checks.bind-failed.search.num_results'
+        dates: '@checks.bind-failed.search.results_group_1:unique_comma_join'
+        errors: '@checks.bind-failed.search.results_group_3:unique_comma_join'
