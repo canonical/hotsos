@@ -5,6 +5,7 @@ from functools import cached_property
 from hotsos.core.config import HotSOSConfig
 from hotsos.core.host_helpers import CLIHelperFile
 from hotsos.core.log import log
+from hotsos.core.utils import MultiPathFinderBase
 from hotsos.core.ycheck.engine.properties.common import (
     ImportHelper,
     YPropertyOverrideBase,
@@ -50,18 +51,26 @@ class YPropertyInputBase(ImportHelper):
                 importpath = f'hotsos.core.plugins.{plugin}.PathFinder'
                 # NOTE: we don't bother to supply context/cache. The pathfinder
                 # itself should support affinity for paths that match.
-                path = self.get_cls(None, importpath)().resolve(subpath)
-                if not path:
+                finder = self.get_cls(None, importpath)()
+                if isinstance(finder, MultiPathFinderBase):
+                    found = finder.resolve(subpath)
+                else:
+                    found = [p for p in [finder.resolve(subpath)] if p]
+
+                if not found:
                     log.debug("PathFinder did not identify a path for %s",
                               subpath)
                     continue
+            else:
+                found = [path]
 
-            path = os.path.join(HotSOSConfig.data_root, path)
-            if (HotSOSConfig.use_all_logs and not
-                    self.options['disable-all-logs']):
-                path = f"{path}*"
+            for entry in found:
+                entry = os.path.join(HotSOSConfig.data_root, entry)
+                if (HotSOSConfig.use_all_logs and not
+                        self.options['disable-all-logs']):
+                    entry = f"{entry}*"
 
-            _paths.append(path)
+                _paths.append(entry)
 
         return _paths
 
