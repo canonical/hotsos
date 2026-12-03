@@ -1,0 +1,12 @@
+target-name: bind_tcp_port_failed.yaml
+data-root:
+  files:
+    var/log/mysql/error.log: |
+      2022-02-10T08:20:30.123456-00:00 0 [ERROR] [MY-010262] [Server] Can't start server: Bind on TCP/IP port: Address already in use
+raised-issues:
+  MySQLWarning: >-
+    MySQL logged 1 TCP port bind failure(s) on 2022-02-10
+    (Address already in use). Each failure prevented that instance from starting.
+    Please check /var/log/mysql/error.log and the configured MySQL bind address.
+    Please use 'ss -ltnp' to check for a listener on the configured port.
+    Please see services in the mysql summary.

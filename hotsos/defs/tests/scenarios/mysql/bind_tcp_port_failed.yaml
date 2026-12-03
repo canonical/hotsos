@@ -1,0 +1,20 @@
+target-name: bind_tcp_port_failed.yaml
+data-root:
+  files:
+    var/log/mysql/error.log: |
+      2022-02-01T08:20:30.123456Z 0 [ERROR] Can't start server: Bind on TCP/IP port: Permission denied
+      2022-02-10T08:20:30.123456Z 0 [ERROR] Can't start server: Bind on TCP/IP port: Address already in use
+      2022-02-10T08:20:30.223456Z 0 [ERROR] Do you already have another mysqld server running on port: 3306 ?
+      2022-02-10T08:30:30.123456+00:00 0 [ERROR] [MY-010262] [Server] Can't start server: Bind on TCP/IP port: Cannot assign requested address
+      2022-02-10T08:30:30.223456Z 0 [Note] Retrying bind on TCP/IP port 3306
+      2022-02-10T08:40:30.123456Z 0 [ERROR] Can't start server: listen() on TCP/IP port: Address already in use
+      2022-02-10T08:31:30.123456+02:00 0 [ERROR] [MY-010262] [Server] Can't start server: Bind on TCP/IP port: Address already in use
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  MySQLWarning: >-
+    MySQL logged 2 TCP port bind failure(s) on 2022-02-10
+    (Address already in use, Cannot assign requested address). Each failure prevented that instance from starting.
+    Please check /var/log/mysql/error.log and the configured MySQL bind address.
+    Please use 'ss -ltnp' to check for a listener on the configured port.
+    Please see services in the mysql summary.

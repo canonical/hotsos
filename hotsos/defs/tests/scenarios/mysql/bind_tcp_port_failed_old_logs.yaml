@@ -1,0 +1,8 @@
+target-name: bind_tcp_port_failed.yaml
+data-root:
+  files:
+    var/log/mysql/error.log: |
+      2022-02-09T09:50:00.123456Z 0 [ERROR] [MY-010262] [Server] Can't start server: Bind on TCP/IP port: Address already in use
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
