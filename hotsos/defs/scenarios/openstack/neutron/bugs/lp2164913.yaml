@@ -1,0 +1,24 @@
+checks:
+  has_2164913:
+    input:
+      path: 'var/log/neutron/neutron-ovn-metadata-agent.log'
+    search:
+      expr: '([\d-]+) ([\d:]+)\.\d{3} .+CRITICAL neutron \[-\] Unhandled error: neutron.privileged.agent.linux.ip_lib.InterfaceOperationNotSupported: Operation not supported on interface tap\S+, namespace ovnmeta-\S+\.'
+      constraints:
+        min-results: 1
+        search-period-hours: 24
+        search-result-age-hours: 48
+conclusions:
+  lp2164913:
+    decision:
+      - has_2164913
+    raises:
+      type: LaunchpadBug
+      bug-id: 2164913
+      message: >-
+        neutron-ovn-metadata-agent on this host is crashing at startup with an
+        InterfaceOperationNotSupported error while deleting an IP address from
+        a metadata namespace interface, causing it to restart in a loop. This
+        is likely caused by an incompatibility between the pyroute2 library
+        and the kernel (see LP1995469 and LP1995735). Please see LP2164913 for
+        details.
