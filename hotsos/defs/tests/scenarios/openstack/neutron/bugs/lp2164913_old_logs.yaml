@@ -1,0 +1,10 @@
+target-name: lp2164913.yaml
+data-root:
+  files:
+    var/log/neutron/neutron-ovn-metadata-agent.log: |
+      2022-02-06 12:03:55.047 6439 CRITICAL neutron [-] Unhandled error: neutron.privileged.agent.linux.ip_lib.InterfaceOperationNotSupported: Operation not supported on interface tap7d890807-11, namespace ovnmeta-7d890807-11f4-457b-9058-b732a87b87f6.
+      2022-02-06 12:03:55.047 6439 ERROR neutron Traceback (most recent call last):
+  copy-from-original:
+    - sos_commands/date/date
+    - uptime
+raised-bugs:
