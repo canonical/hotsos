@@ -1,0 +1,14 @@
+target-name: nova_network_allocation_failed.yaml
+data-root:
+  files:
+    var/log/nova/nova-compute.log: |
+      2022-02-10 16:18:00.123 1234 WARNING nova.compute.manager [req-abc - - - - -] [instance: 5b1e3f4a-1111-2222-3333-444455556666] No more fixed IP to be allocated
+      2022-02-10 16:18:00.123 1234 ERROR nova.compute.manager [req-abc - - - - -] [instance: 5b1e3f4a-1111-2222-3333-444455556666] Build of instance 5b1e3f4a-1111-2222-3333-444455556666 aborted: Failed to allocate the network(s) with error No fixed IP addresses available, not rescheduling.
+raised-issues:
+  OpenstackWarning: >-
+    nova-compute on this host aborted 1 instance build(s)
+    with 'Failed to allocate the network(s)', and those instances were not
+    rescheduled. The errors occurred on 2022-02-10. Please check preceding warnings or errors for the instance in
+    nova-compute.log, including any traceback or 'Timeout waiting for' warning,
+    then the neutron-server and OVS/OVN agent
+    logs for the ports concerned.
