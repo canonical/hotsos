@@ -1,0 +1,25 @@
+checks:
+  net_alloc_failed:
+    input:
+      path:
+        - var/log/nova/nova-compute.log
+    # Require the formatted message immediately after the instance context so
+    # an ERROR-prefixed traceback continuation cannot count as another abort.
+    expr: '([\d-]+) ([\d:]+)\.\d{3} \d+ ERROR nova\.compute\.manager .*\[instance: \S+\] Build of instance \S+ aborted: Failed to allocate the network\(s\)'
+    constraints:
+      min-results: 1
+      search-result-age-hours: 24
+conclusions:
+  nova-network-allocation-failed:
+    decision: net_alloc_failed
+    raises:
+      type: OpenstackWarning
+      message: >-
+        nova-compute on this host aborted {count} instance build(s) with 'Failed to allocate the network(s)', and those instances
+        were not rescheduled. The errors occurred on {dates}. Please check preceding warnings or errors for the instance
+        in nova-compute.log, including any traceback or 'Timeout waiting for'
+        warning, then the
+        neutron-server and OVS/OVN agent logs for the ports concerned.
+      format-dict:
+        count: '@checks.net_alloc_failed.search.num_results'
+        dates: '@checks.net_alloc_failed.search.results_group_1:unique_comma_join'
