@@ -115,6 +115,9 @@ storage:
     health-checks:
       AUTH_INSECURE_GLOBAL_ID_RECLAIM_ALLOWED: mons are allowing insecure global_id
         reclaim
+  disks:
+    unused-disks:
+      - /dev/vdc (100G)
   bugs-detected:
     https://tracker.ceph.com/issues/53729: This Ceph cluster is vulnerable to a bug
       in which OSDs can consume considerable amounts of memory and eventually be OOM
