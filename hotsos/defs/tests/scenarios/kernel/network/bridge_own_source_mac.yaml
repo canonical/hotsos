@@ -1,0 +1,13 @@
+data-root:
+  files:
+    sos_commands/date/date: |
+      Thu Feb 10 16:19:17 UTC 2022
+    var/log/kern.log: |
+      2022-02-10T15:24:00.012345+00:00 node1 kernel: br-bond0: received packet on bond0 with own address as source address (addr:02:00:00:00:00:01, vlan:0)
+      2022-02-10T15:25:00.012345+00:00 node1 kernel: br1: received packet on enp1s0 with own address as source address (addr:02:00:00:00:00:02, vlan:23)
+      2022-02-10T15:26:00.012345+00:00 node1 kernel: br-bond0: received packet on bond0 with own address as source address (addr:02:00:00:00:00:01, vlan:0)
+raised-issues:
+  NetworkWarning: >-
+    The kernel logged packets with a local bridge source MAC on port(s)
+    bond0, enp1s0 on 2022-02-10. A Layer 2 loop or duplicate MAC can disrupt
+    forwarding. Please check those ports and their peers for either condition.

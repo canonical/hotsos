@@ -1,0 +1,8 @@
+target-name: bridge_own_source_mac.yaml
+data-root:
+  files:
+    sos_commands/date/date: |
+      Thu Feb 10 16:19:17 UTC 2022
+    var/log/kern.log: |
+      2022-02-10T15:24:00.012345+00:00 node1 kernel: br-bond0: adding interface bond0 with same address as a received packet (addr:02:00:00:00:00:01, vlan:0)
+      2022-02-10T15:25:00.012345+00:00 node1 kernel: br-bond0: port 1(bond0) entered forwarding state
