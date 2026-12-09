@@ -1,0 +1,18 @@
+checks:
+  bridge_own_source_mac:
+    input: var/log/kern.log
+    search:
+      expr: '(\w{3}\s+\d{1,2}|\d{4}-\d{2}-\d{2})[T ]\d{2}:\d{2}:\d{2}\S*\s+\S+\s+kernel:\s+(?:\[\s*\d+\.\d+\]\s+)?\S+: received packet on (\S+) with own address as source address(?: \(addr:(?:[0-9a-f]{2}:){5}[0-9a-f]{2}, vlan:\d+\))?$'
+      hint: 'with own address as source address'
+conclusions:
+  bridge_own_source_mac:
+    decision: bridge_own_source_mac
+    raises:
+      type: NetworkWarning
+      message: >-
+        The kernel logged packets with a local bridge source MAC on port(s)
+        {ports} on {dates}. A Layer 2 loop or duplicate MAC can disrupt
+        forwarding. Please check those ports and their peers for either condition.
+      format-dict:
+        dates: '@checks.bridge_own_source_mac.search.results_group_1:unique_comma_join'
+        ports: '@checks.bridge_own_source_mac.search.results_group_2:unique_comma_join'
