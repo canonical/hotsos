@@ -7,7 +7,8 @@ raised-issues:
   OVNWarning: >-
     OVN could not allocate meter-table IDs on 2024-09-16. Affected rate
     limits or ACL logging may be missing. Please check capacity with
-    `ovs-ofctl -O OpenFlow13 meter-features BRIDGE` and installed meters
-    with `ovs-ofctl -O OpenFlow13 dump-meters BRIDGE` on the affected
-    host, substituting the integration bridge name and your deployment's
-    ovs-ofctl command.
+    `ovs-ofctl -O OpenFlowXX meter-features BRIDGE` and installed meters
+    with `ovs-ofctl -O OpenFlowXX dump-meters BRIDGE` on the
+    affected host. Replace OpenFlowXX with a bridge-enabled version
+    (OpenFlow13 or later), and substitute the integration bridge
+    name and your deployment's ovs-ofctl command.
