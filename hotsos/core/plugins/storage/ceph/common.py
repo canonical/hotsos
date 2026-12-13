@@ -544,39 +544,17 @@ class CephChecks(StorageBase):
 
         return sorted(bad)
 
-    @staticmethod
-    def _blockdev_sizes(output):
-        """Return exact byte sizes keyed by blockdev device path."""
-        if isinstance(output, str):
-            output = output.splitlines()
-
-        sizes = {}
-        for line in output:
-            fields = line.split()
-            if len(fields) != 7 or not fields[-1].startswith('/dev/'):
-                continue
-
-            try:
-                size_bytes = int(fields[-2])
-            except ValueError:
-                continue
-
-            if size_bytes > 0:
-                sizes[fields[-1]] = size_bytes
-
-        return sizes
-
     @cached_property
     def _block_device_sizes(self):
         """Return a mapping of lsblk device paths to their sizes in bytes."""
-        blockdev_output = CLIHelper().blockdev_report()
-        if not blockdev_output:
+        helper = LsblkHelper()
+        blockdev_sizes = helper.blockdev_sizes
+        if not blockdev_sizes:
             return {}
 
-        blockdev_sizes = self._blockdev_sizes(blockdev_output)
         return {path: blockdev_sizes[kernel_path]
                 for path, kernel_path in
-                LsblkHelper().path_to_kernel_path.items()
+                helper.path_to_kernel_path.items()
                 if kernel_path in blockdev_sizes}
 
     @staticmethod
