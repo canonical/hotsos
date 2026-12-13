@@ -1,0 +1,28 @@
+checks:
+  cgroup_sock_throttled:
+    # Non-zero sock_throttled in memory.events e.g.:
+    #   sock_throttled 42
+    input:
+      path: 'kernel:**/memory.events'
+    expr: '^sock_throttled ([1-9]\d*)$'
+conclusions:
+  cgroup_sock_throttled:
+    decision: cgroup_sock_throttled
+    raises:
+      type: KernelWarning
+      message: >-
+        One or more cgroups have had their network socket traffic throttled by
+        the kernel in response to memory pressure (sock_throttled={counts} in
+        memory.events). This can slow network traffic even when the host is not
+        short of memory. To find the affected cgroups please run
+        `grep -H '^sock_throttled [1-9]' $(find /sys/fs/cgroup -name memory.events)`.
+        For each one, compare memory.current against memory.high and memory.max,
+        and check the sock field in memory.stat and /proc/net/sockstat to see how
+        much memory is held by sockets. Please raise or remove memory.high if it
+        is lower than the workload needs. To confirm the cause, write max to
+        memory.high of the affected cgroup and check whether the sock_throttled
+        counter stops increasing and network throughput recovers. Please also
+        upgrade to the latest kernel version since some kernels keep throttling
+        sockets after memory pressure has gone.
+      format-dict:
+        counts: '@checks.cgroup_sock_throttled.search.results_group_1:unique_comma_join'

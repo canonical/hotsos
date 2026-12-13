@@ -1,0 +1,13 @@
+target-name: cgroup_sock_throttled.yaml
+data-root:
+  files:
+    sys/fs/cgroup/system.slice/nginx.service/memory.events: |
+      low 0
+      high 0
+      max 0
+      oom 0
+      oom_kill 0
+      sock_throttled 0
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:

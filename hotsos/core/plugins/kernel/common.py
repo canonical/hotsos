@@ -5,6 +5,14 @@ from functools import cached_property
 from hotsos.core import host_helpers, plugintools
 from hotsos.core.config import HotSOSConfig
 from hotsos.core.plugins.kernel.config import KernelConfig
+from hotsos.core.utils import MultiPathFinderBase
+
+
+class PathFinder(MultiPathFinderBase):
+    """ Locates kernel related paths e.g. the cgroup filesystem. """
+    @property
+    def paths(self):
+        return ['sys/fs/cgroup']
 
 
 class KernelBase():
