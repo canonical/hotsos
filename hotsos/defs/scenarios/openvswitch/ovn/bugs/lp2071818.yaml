@@ -1,0 +1,121 @@
+vars:
+  # Generic part of the message shared by all conclusions. It is static text
+  # because format-dict values are not formatted again, so the log-derived
+  # values (limit, bridge, proto) are kept in each conclusion message.
+  msg_common: >-
+    which indicates that broadcast packets (such as ARP, Router
+    Advertisements, or Neighbor Solicitations) were dropped. This
+    typically occurs with a large number of routers or ports with port
+    security disabled on provider networks.
+  ovn_version: '@hotsos.core.host_helpers.packaging.AptFactory.version:ovn-common'
+checks:
+  has_2071818:
+    input: 'openvswitch:openvswitch/ovs-vswitchd.log'
+    search:
+      expr: '([\d-]+)T([\d:]+)\.\d+Z.+\|WARN\|over (\d+) resubmit actions on bridge (\S+) while processing (\S+?),'
+      constraints:
+        search-result-age-hours: 336  # 14 days
+  # The 'broadcast-arps-to-all-routers' Logical_Switch option was introduced
+  # in OVN 23.06.
+  ovn_has_broadcast_arps_option:
+    apt:
+      ovn-common:
+        - ge: 23.06.0
+  ovn_lacks_broadcast_arps_option:
+    apt:
+      ovn-common:
+        - lt: 23.06.0
+  # The Neutron 'broadcast_arps_to_all_routers' [ovn] config option was
+  # introduced in Neutron 25.0.0 (Dalmatian).
+  neutron_has_broadcast_arps_option:
+    apt:
+      neutron-common:
+        - ge: '2:25.0.0'
+conclusions:
+  # Only the highest priority conclusion reached is raised, so the most
+  # specific workaround wins and no 'not:' checks are needed.
+  lp2071818_ovn_and_neutron_with_option:
+    priority: 4
+    decision:
+      - has_2071818
+      - ovn_has_broadcast_arps_option
+      - neutron_has_broadcast_arps_option
+    raises:
+      type: LaunchpadBug
+      bug-id: 2071818
+      message: >-
+        OpenvSwitch (vswitchd) is reporting "over {limit} resubmit actions on
+        bridge {bridge} while processing {proto}" (logged on {dates}),
+        {msg_common}
+        Please set 'broadcast_arps_to_all_routers = False' in the
+        [ovn] section of neutron.conf so that Neutron disables the OVN
+        'broadcast-arps-to-all-routers' option on external networks.
+      format-dict:
+        dates: '@checks.has_2071818.search.results_group_1:unique_comma_join'
+        limit: '@checks.has_2071818.search.results_group_3:unique_comma_join'
+        bridge: '@checks.has_2071818.search.results_group_4:unique_comma_join'
+        proto: '@checks.has_2071818.search.results_group_5:unique_comma_join'
+        msg_common: $msg_common
+  lp2071818_ovn_with_option:
+    priority: 3
+    decision:
+      - has_2071818
+      - ovn_has_broadcast_arps_option
+    raises:
+      type: LaunchpadBug
+      bug-id: 2071818
+      message: >-
+        OpenvSwitch (vswitchd) is reporting "over {limit} resubmit actions on
+        bridge {bridge} while processing {proto}" (logged on {dates}),
+        {msg_common}
+        Please disable the OVN option 'broadcast-arps-to-all-routers'
+        in the Logical_Switch other_config column of the affected provider
+        networks.
+      format-dict:
+        dates: '@checks.has_2071818.search.results_group_1:unique_comma_join'
+        limit: '@checks.has_2071818.search.results_group_3:unique_comma_join'
+        bridge: '@checks.has_2071818.search.results_group_4:unique_comma_join'
+        proto: '@checks.has_2071818.search.results_group_5:unique_comma_join'
+        msg_common: $msg_common
+  lp2071818_ovn_without_option:
+    priority: 2
+    decision:
+      - has_2071818
+      - ovn_lacks_broadcast_arps_option
+    raises:
+      type: LaunchpadBug
+      bug-id: 2071818
+      message: >-
+        OpenvSwitch (vswitchd) is reporting "over {limit} resubmit actions on
+        bridge {bridge} while processing {proto}" (logged on {dates}),
+        {msg_common}
+        The installed OVN version ({version}) does not support the
+        'broadcast-arps-to-all-routers' option, so please add more provider
+        networks and split the routers/ports between them.
+      format-dict:
+        dates: '@checks.has_2071818.search.results_group_1:unique_comma_join'
+        limit: '@checks.has_2071818.search.results_group_3:unique_comma_join'
+        bridge: '@checks.has_2071818.search.results_group_4:unique_comma_join'
+        proto: '@checks.has_2071818.search.results_group_5:unique_comma_join'
+        msg_common: $msg_common
+        version: $ovn_version
+  lp2071818_ovn_version_unknown:
+    priority: 1
+    decision: has_2071818
+    raises:
+      type: LaunchpadBug
+      bug-id: 2071818
+      message: >-
+        OpenvSwitch (vswitchd) is reporting "over {limit} resubmit actions on
+        bridge {bridge} while processing {proto}" (logged on {dates}),
+        {msg_common}
+        If this is an OVN environment, please
+        see the bug for the workaround matching your OVN version. Otherwise,
+        please investigate the OVS flows and ports attached to bridge {bridge}
+        to understand the total number of resubmit actions.
+      format-dict:
+        dates: '@checks.has_2071818.search.results_group_1:unique_comma_join'
+        limit: '@checks.has_2071818.search.results_group_3:unique_comma_join'
+        bridge: '@checks.has_2071818.search.results_group_4:unique_comma_join'
+        proto: '@checks.has_2071818.search.results_group_5:unique_comma_join'
+        msg_common: $msg_common

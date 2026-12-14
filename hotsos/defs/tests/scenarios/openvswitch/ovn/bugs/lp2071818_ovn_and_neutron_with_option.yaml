@@ -1,0 +1,22 @@
+target-name: lp2071818.yaml
+data-root:
+  files:
+    var/log/openvswitch/ovs-vswitchd.log: |
+      2022-02-10T13:39:53.452Z|126461|ofproto_dpif_xlate(handler104)|WARN|over 4096 resubmit actions on bridge br-data while processing arp,in_port=1,dl_vlan=2162,dl_vlan_pcp=0,vlan_tci1=0x0000,dl_src=08:c0:eb:8c:4f:b8,dl_dst=ff:ff:ff:ff:ff:ff,arp_spa=172.16.3,arp_tpa=172.16.95.89,arp_op=1,arp_sha=08:c0:eb:8c:4f:b8,arp_tha=00:00:00:00:00:00
+    sos_commands/dpkg/dpkg_-l: |
+      ii  neutron-common 2:26.0.0-0ubuntu1 all
+      ii  ovn-common 25.03.0-0ubuntu1 amd64
+  copy-from-original:
+    - uptime
+    - sos_commands/date/date
+raised-bugs:
+  https://bugs.launchpad.net/bugs/2071818: >-
+    OpenvSwitch (vswitchd) is reporting "over 4096 resubmit actions on
+    bridge br-data while processing arp" (logged on 2022-02-10), which indicates
+    that broadcast
+    packets (such as ARP, Router Advertisements, or Neighbor Solicitations)
+    were dropped. This typically occurs with a large number of routers
+    or ports with port security disabled on provider networks. Please set
+    'broadcast_arps_to_all_routers = False' in the [ovn] section of
+    neutron.conf so that Neutron disables the OVN
+    'broadcast-arps-to-all-routers' option on external networks.
