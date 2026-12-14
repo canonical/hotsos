@@ -1,0 +1,65 @@
+checks:
+  is_compute_host_using_masakari:
+    apt: [nova-compute, masakari-host-monitor]
+  # masakari-hostmonitor supports pacemaker/corosync (the default), consul
+  # and kubernetes monitoring drivers (see masakarimonitors.conf [host]
+  # monitoring_driver). The pacemaker/corosync cluster state checked here is
+  # only relevant when the default/pacemaker driver is in use, so we must
+  # not raise when a non-pacemaker driver has been explicitly configured. If
+  # the config file is absent or unreadable we fall back to assuming the
+  # default (pacemaker) driver is in use.
+  hostmonitor_uses_non_pacemaker_driver:
+    config:
+      handler: hotsos.core.host_helpers.IniConfigBase
+      path: etc/masakarimonitors/masakarimonitors.conf
+      assertions:
+        - key: monitoring_driver
+          section: host
+          ops: [[ne, default]]
+          allow-unset: false
+  has_offline_pacemaker_nodes:
+    property:
+      path: hotsos.core.plugins.pacemaker.PacemakerBase.offline_nodes
+      ops: [[length_hint], [gt, 0]]
+  has_failed_fencing_actions:
+    property:
+      path: hotsos.core.plugins.pacemaker.PacemakerBase.failed_fencing_actions
+      ops: [[length_hint], [gt, 0]]
+conclusions:
+  pacemaker_reports_offline_nodes:
+    decision:
+      - is_compute_host_using_masakari
+      - not: hostmonitor_uses_non_pacemaker_driver
+      - has_offline_pacemaker_nodes
+    raises:
+      type: OpenstackWarning
+      message: >-
+        The pacemaker/corosync cluster that masakari-hostmonitor relies on
+        to detect compute host failures currently reports the following {count}
+        node(s) as OFFLINE: {nodes}. This is the underlying cluster signal
+        Masakari uses to trigger host failure recovery. Please verify
+        whether these node(s) are genuinely down (hardware failure, network
+        or corosync connectivity issues) and whether pacemaker-remote and
+        corosync are both running correctly on them.
+      format-dict:
+        nodes: '@checks.has_offline_pacemaker_nodes.requires.value_actual:comma_join'
+        count: '@checks.has_offline_pacemaker_nodes.requires.value_actual:len'
+  pacemaker_reports_failed_fencing_actions:
+    decision:
+      - is_compute_host_using_masakari
+      - not: hostmonitor_uses_non_pacemaker_driver
+      - has_failed_fencing_actions
+    raises:
+      type: OpenstackWarning
+      message: >-
+        The pacemaker/corosync cluster that masakari-hostmonitor relies on
+        reports failed fencing (STONITH) action(s) for the following {count}
+        node(s): {nodes}. Masakari's host failure recovery (instance
+        evacuation) should not be trusted to have safely proceeded for these
+        node(s) until fencing succeeds, since a node that cannot be fenced
+        may still be running instances. Please investigate the
+        fencing/STONITH configuration and device connectivity for the
+        affected node(s).
+      format-dict:
+        nodes: '@checks.has_failed_fencing_actions.requires.value_actual:comma_join'
+        count: '@checks.has_failed_fencing_actions.requires.value_actual:len'

@@ -1,0 +1,17 @@
+target-name: monitors_detected_failures.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-process-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    var/log/masakarimonitors/masakari-processmonitor.log: |
+      2022-02-10 02:00:00.123 3771 WARNING masakarimonitors.processmonitor.process_handler.handle_process [-] Process '/usr/bin/nova-compute' is not found.
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  OpenstackWarning: >-
+    masakari-process-monitor has detected the following monitored
+    process(es) as down, logged on 2022-02-10: /usr/bin/nova-compute.
+    masakari-process-monitor will try to restart them automatically; if a
+    process repeatedly fails to restart it will stop being monitored until
+    its status next changes. Please investigate why the process(es) stopped.

@@ -1,0 +1,11 @@
+target-name: hostmonitor_offline_hosts.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-host-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    var/log/masakarimonitors/masakari-hostmonitor.log: |
+      2022-02-01 02:00:47.951 3771 INFO masakarimonitors.hostmonitor.host_handler.handle_host [-] 'host1.ubuntu.com' is 'offline' (current: 'offline').
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:

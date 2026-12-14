@@ -1,0 +1,52 @@
+vars:
+  process_not_found_expr: '([\d-]+) ([\d:]+)\.\d{3} .+ Process ''(\S+)'' is not found\.'
+  instance_stopped_failed_expr: '([\d-]+) ([\d:]+)\.\d{3} .+ Libvirt Event: type=\S+, hostname=\S+, uuid=([^,]+), time=.+, event_id=\S+, detail=STOPPED_FAILED\)'
+checks:
+  process_monitor_installed:
+    apt: masakari-process-monitor
+  instance_monitor_installed:
+    apt: masakari-instance-monitor
+  has_process_failures:
+    input:
+      path: var/log/masakarimonitors/*.log
+    expr: $process_not_found_expr
+    constraints:
+      search-result-age-hours: 24
+  has_instance_failures:
+    input:
+      path: var/log/masakarimonitors/*.log
+    expr: $instance_stopped_failed_expr
+    constraints:
+      search-result-age-hours: 24
+conclusions:
+  processmonitor_reports_process_failures:
+    decision:
+      - has_process_failures
+      - process_monitor_installed
+    raises:
+      type: OpenstackWarning
+      message: >-
+        masakari-process-monitor has detected the following monitored
+        process(es) as down, logged on {dates}: {processes}.
+        masakari-process-monitor will try to restart them automatically; if
+        a process repeatedly fails to restart it will stop being monitored
+        until its status next changes. Please investigate why the
+        process(es) stopped.
+      format-dict:
+        processes: '@checks.has_process_failures.search.results_group_3:unique_comma_join'
+        dates: '@checks.has_process_failures.search.results_group_1:unique_comma_join'
+  instancemonitor_reports_instance_failures:
+    decision:
+      - has_instance_failures
+      - instance_monitor_installed
+    raises:
+      type: OpenstackWarning
+      message: >-
+        masakari-instance-monitor has detected the following instance(s) as
+        failed (libvirt STOPPED_FAILED), logged on {dates}: {instances}.
+        This indicates Masakari has detected (and may have triggered
+        automated recovery for) a VM failure. Please verify the affected
+        instance(s).
+      format-dict:
+        instances: '@checks.has_instance_failures.search.results_group_3:unique_comma_join'
+        dates: '@checks.has_instance_failures.search.results_group_1:unique_comma_join'

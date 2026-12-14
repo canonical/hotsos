@@ -55,6 +55,32 @@ class PacemakerBase():
                 return regex_match.group(1).split()
         return []
 
+    @cached_property
+    def failed_fencing_actions(self):
+        """
+        List of nodes for which a fencing (STONITH) action has failed, as
+        reported under the "Failed Fencing Actions" section of crm status.
+        """
+        nodes = []
+        in_section = False
+        for line in self.crm_status():
+            if 'Failed Fencing Actions' in line:
+                in_section = True
+                continue
+
+            if not in_section:
+                continue
+
+            if not line.strip():
+                break
+
+            regex_match = re.search(r'(?:reboot|off|on)\s+of\s+(\S+)\s+'
+                                    r'failed', line)
+            if regex_match and regex_match.group(1) not in nodes:
+                nodes.append(regex_match.group(1))
+
+        return nodes
+
 
 class PacemakerChecks(PacemakerBase, PluginPartBase):
     """ Pacemaker checks. """

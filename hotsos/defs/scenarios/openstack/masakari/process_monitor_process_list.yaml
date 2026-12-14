@@ -1,0 +1,50 @@
+checks:
+  process_monitor_installed:
+    apt: masakari-process-monitor
+  nova_compute_installed:
+    apt: nova-compute
+  process_list_path:
+    property: hotsos.core.plugins.openstack.masakari.MasakariProcessMonitorHelper.process_list_path
+  # The process list must have a YAML list as its root element, even when only
+  # one process is defined. This is also false if the file is missing or
+  # unreadable. The file is parsed since this can't be reliably done with a
+  # regular expression (e.g. flow style lists or nested lists).
+  process_list_is_valid:
+    property: hotsos.core.plugins.openstack.masakari.MasakariProcessMonitorHelper.process_list_is_valid
+  monitors_nova_compute:
+    property: hotsos.core.plugins.openstack.masakari.MasakariProcessMonitorHelper.monitors_nova_compute
+conclusions:
+  process_list_invalid:
+    priority: 2
+    decision:
+      - process_monitor_installed
+      - process_list_path
+      - not: process_list_is_valid
+    raises:
+      type: OpenstackWarning
+      message: >-
+        masakari-process-monitor's process list file ({path}) is missing,
+        unreadable or not formatted as a YAML list (a list is required even
+        when only one process is defined). This will cause
+        masakari-process-monitor to crash on startup, meaning process
+        failures will no longer be automatically detected or recovered on
+        this host. Please fix the file and restart masakari-process-monitor.
+      format-dict:
+        path: '@checks.process_list_path.requires.value_actual'
+  nova_compute_not_monitored:
+    priority: 1
+    decision:
+      - process_monitor_installed
+      - nova_compute_installed
+      - process_list_path
+      - process_list_is_valid
+      - not: monitors_nova_compute
+    raises:
+      type: OpenstackWarning
+      message: >-
+        masakari-process-monitor is installed on this host but
+        nova-compute is not listed in its process list ({path}). This means
+        masakari-process-monitor will not detect or recover nova-compute if
+        it crashes. Please add a nova-compute entry to the file.
+      format-dict:
+        path: '@checks.process_list_path.requires.value_actual'

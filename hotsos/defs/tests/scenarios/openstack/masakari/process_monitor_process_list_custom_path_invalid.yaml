@@ -1,0 +1,31 @@
+target-name: process_monitor_process_list.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-process-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    etc/masakarimonitors/masakarimonitors.conf: |
+      [process]
+      process_list_path = /var/lib/masakari/process_list.yaml
+    # this is the default path and is intentionally left valid/unused to
+    # prove that a problem in it is not what gets reported when a custom
+    # process_list_path has been configured.
+    etc/masakarimonitors/process_list.yaml: |
+      - process_name: /usr/bin/nova-compute
+        start_command: systemctl start nova-compute
+        restart_command: systemctl restart nova-compute
+        run_as_root: true
+    var/lib/masakari/process_list.yaml: |
+      process_name: /usr/bin/nova-compute
+      start_command: systemctl start nova-compute
+      restart_command: systemctl restart nova-compute
+      run_as_root: true
+raised-issues:
+  OpenstackWarning: >-
+    masakari-process-monitor's process list file
+    (/var/lib/masakari/process_list.yaml) is missing, unreadable or not
+    formatted as a YAML list (a list is required even when only one process
+    is defined). This will cause masakari-process-monitor to crash on
+    startup, meaning process failures will no longer be automatically
+    detected or recovered on this host. Please fix the file and restart
+    masakari-process-monitor.

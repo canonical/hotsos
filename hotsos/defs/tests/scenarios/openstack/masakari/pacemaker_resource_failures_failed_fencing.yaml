@@ -1,0 +1,21 @@
+target-name: pacemaker_resource_failures.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-host-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    sos_commands/pacemaker/crm_status: |
+      Node List:
+        * Online: [ juju-04f1e3-0-lxd-5 juju-04f1e3-1-lxd-6 compute-5.maas ]
+
+      Failed Fencing Actions:
+        * reboot of compute-5.maas failed: delegate=juju-04f1e3-0-lxd-5, client=pacemaker-controld.2112, origin=juju-04f1e3-0-lxd-5, last-failed='Thu Feb 10 09:00:00 2022'
+raised-issues:
+  OpenstackWarning: >-
+    The pacemaker/corosync cluster that masakari-hostmonitor relies on
+    reports failed fencing (STONITH) action(s) for the following 1 node(s):
+    compute-5.maas. Masakari's host failure recovery (instance evacuation)
+    should not be trusted to have safely proceeded for these node(s) until
+    fencing succeeds, since a node that cannot be fenced may still be
+    running instances. Please investigate the fencing/STONITH configuration
+    and device connectivity for the affected node(s).

@@ -1,0 +1,20 @@
+target-name: hostmonitor_offline_hosts.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-host-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    var/log/masakarimonitors/masakari-hostmonitor.log: |
+      2022-02-09 20:00:47.951 3771 INFO masakarimonitors.hostmonitor.host_handler.handle_host [-] 'host1.ubuntu.com' is 'offline' (current: 'offline').
+      2022-02-10 02:00:47.951 3771 INFO masakarimonitors.hostmonitor.host_handler.handle_host [-] 'host2.ubuntu.com' is 'offline' (current: 'offline').
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  OpenstackWarning: >-
+    masakari-hostmonitor has reported the following compute host(s) as
+    offline, logged on 2022-02-09, 2022-02-10: host1.ubuntu.com,
+    host2.ubuntu.com. This indicates Masakari has detected (and may have
+    triggered automated recovery for) a host failure. Please verify whether
+    the host(s) are genuinely down (check for hardware failure,
+    network/corosync connectivity issues or a pacemaker/STONITH problem) and
+    confirm whether instance evacuation completed successfully.

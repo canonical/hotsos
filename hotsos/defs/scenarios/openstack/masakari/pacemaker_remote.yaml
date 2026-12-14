@@ -9,12 +9,29 @@ checks:
         pacemaker_remote: enabled
       pebble:
         pacemaker_remote: active
+  # masakari-hostmonitor supports pacemaker/corosync (the default), consul
+  # and kubernetes monitoring drivers (see masakarimonitors.conf [host]
+  # monitoring_driver). pacemaker-remote is only a requirement when the
+  # default/pacemaker driver is in use so we must not raise when a
+  # non-pacemaker driver has been explicitly configured. If the config file
+  # is absent or unreadable we fall back to assuming the default (pacemaker)
+  # driver is in use.
+  hostmonitor_uses_non_pacemaker_driver:
+    config:
+      handler: hotsos.core.host_helpers.IniConfigBase
+      path: etc/masakarimonitors/masakarimonitors.conf
+      assertions:
+        - key: monitoring_driver
+          section: host
+          ops: [[ne, default]]
+          allow-unset: false
 conclusions:
   pacemaker_not_installed:
     priority: 2
     decision:
       - is_compute_host_using_masakari
       - not: pr_installed
+      - not: hostmonitor_uses_non_pacemaker_driver
     raises:
       type: OpenstackWarning
       message: >-
@@ -24,8 +41,9 @@ conclusions:
   pacemaker_not_enabled:
     priority: 1
     decision:
-      and: [is_compute_host_using_masakari, pr_installed]
-      not: pr_enabled
+      - and: [is_compute_host_using_masakari, pr_installed]
+      - not: pr_enabled
+      - not: hostmonitor_uses_non_pacemaker_driver
     raises:
       type: OpenstackWarning
       message: >-

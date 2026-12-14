@@ -1,0 +1,19 @@
+target-name: pacemaker_resource_failures.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-host-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    sos_commands/pacemaker/crm_status: |
+      Node List:
+        * Online: [ juju-04f1e3-0-lxd-5 juju-04f1e3-1-lxd-6 ]
+        * OFFLINE: [ compute-5.maas ]
+raised-issues:
+  OpenstackWarning: >-
+    The pacemaker/corosync cluster that masakari-hostmonitor relies on to
+    detect compute host failures currently reports the following 1 node(s) as
+    OFFLINE: compute-5.maas. This is the underlying cluster signal Masakari
+    uses to trigger host failure recovery. Please verify whether these
+    node(s) are genuinely down (hardware failure, network or corosync
+    connectivity issues) and whether pacemaker-remote and corosync are both
+    running correctly on them.
