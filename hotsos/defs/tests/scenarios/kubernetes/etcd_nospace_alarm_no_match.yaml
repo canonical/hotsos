@@ -1,0 +1,7 @@
+target-name: etcd_nospace_alarm.yaml
+data-root:
+  files:
+    var/log/syslog: |
+      2022-02-11T12:00:00+00:00 host k8s.etcd[123]: {"level":"warn","msg":"alarm disarmed","alarm":"NOSPACE","from":"82d584168c0bdca4"}
+      2022-02-11T12:00:01+00:00 host other[456]: {"level":"warn","msg":"message exceeded backend quota; raising alarm"}
+      2022-02-11T12:00:02+00:00 host etcd[789]: {"level":"warn","msg":"message exceeded backend quota; raising alarm"}
