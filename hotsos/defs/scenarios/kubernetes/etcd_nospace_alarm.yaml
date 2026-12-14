@@ -1,0 +1,34 @@
+vars:
+  quota_log: '.*"msg":"message exceeded backend quota; raising alarm"'
+checks:
+  quota_exceeded_in_unit_journal:
+    input:
+      command: journalctl
+      options:
+        kwargs:
+          unit: snap.k8s.etcd.service
+    expr: $quota_log
+  quota_exceeded_in_collected_unit_journal:
+    input:
+      - sos_commands/kubernetes/journalctl_--no-pager_--unit_snap.k8s.etcd.service
+      - sos_commands/kubernetes/journalctl_--no-pager_--unit_snap.k8s.etcd.service_--since_*
+    expr: $quota_log
+  quota_exceeded_in_system_log:
+    input:
+      - sos_commands/logs/journalctl_--no-pager
+      - sos_commands/logs/journalctl_--no-pager_--since_*
+      - var/log/syslog
+    expr: '.* k8s\.etcd\[\d+\]: \{.*"msg":"message exceeded backend quota; raising alarm"'
+conclusions:
+  etcd_backend_quota_exceeded:
+    decision:
+      or:
+        - quota_exceeded_in_unit_journal
+        - quota_exceeded_in_collected_unit_journal
+        - quota_exceeded_in_system_log
+    raises:
+      type: KubernetesWarning
+      message: >-
+        Etcd logged that its backend quota was exceeded. Writes can fail while
+        the NOSPACE alarm is active. Please run 'etcdctl alarm list' against
+        this cluster to check whether the alarm is still active.

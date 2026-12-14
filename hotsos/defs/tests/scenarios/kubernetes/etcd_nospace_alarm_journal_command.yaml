@@ -1,0 +1,24 @@
+target-name: etcd_nospace_alarm.yaml
+mock:
+  patch.object:
+    hotsos.core.host_helpers.cli.cli.CLIHelperFile:
+      kwargs:
+        # Retain the instant mock output even if its mtime is unchanged.
+        attribute: __exit__
+        return_value: false
+    hotsos.core.host_helpers.cli.cli.JournalctlBinFileCmd:
+      kwargs:
+        attribute: __call__
+        return_value.source: null
+        return_value.value:
+          - |
+            2022-02-11T12:00:00+00:00 host k8s.etcd[123]: {"level":"warn","ts":"2022-02-11T12:00:00Z","caller":"etcdserver/server.go:2023","msg":"message exceeded backend quota; raising alarm","quota-size-bytes":2147483648,"quota-size":"2.1 GB","error":"etcdserver: no space"}
+data-root:
+  files: {}
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  KubernetesWarning: >-
+    Etcd logged that its backend quota was exceeded. Writes can fail while
+    the NOSPACE alarm is active. Please run 'etcdctl alarm list' against
+    this cluster to check whether the alarm is still active.
