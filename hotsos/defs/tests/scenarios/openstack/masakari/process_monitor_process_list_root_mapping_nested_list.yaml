@@ -1,0 +1,22 @@
+target-name: process_monitor_process_list.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-process-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    # root is a mapping, which is invalid, even though it contains a list
+    etc/masakarimonitors/process_list.yaml: |
+      processes:
+        - process_name: /usr/bin/nova-compute
+          start_command: systemctl start nova-compute
+          restart_command: systemctl restart nova-compute
+          run_as_root: true
+raised-issues:
+  OpenstackWarning: >-
+    masakari-process-monitor's process list file
+    (/etc/masakarimonitors/process_list.yaml) is missing, unreadable or not
+    formatted as a YAML list (a list is required even when only one
+    process is defined). This will cause masakari-process-monitor to crash
+    on startup, meaning process failures will no longer be automatically
+    detected or recovered on this host. Please fix the file and restart
+    masakari-process-monitor.

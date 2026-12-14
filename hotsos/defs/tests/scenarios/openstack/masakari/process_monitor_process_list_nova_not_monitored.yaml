@@ -1,0 +1,18 @@
+target-name: process_monitor_process_list.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-process-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    etc/masakarimonitors/process_list.yaml: |
+      - process_name: /usr/bin/some-other-service
+        start_command: systemctl start some-other-service
+        restart_command: systemctl restart some-other-service
+        run_as_root: true
+raised-issues:
+  OpenstackWarning: >-
+    masakari-process-monitor is installed on this host but
+    nova-compute is not listed in its process list
+    (/etc/masakarimonitors/process_list.yaml). This means
+    masakari-process-monitor will not detect or recover nova-compute if it
+    crashes. Please add a nova-compute entry to the file.

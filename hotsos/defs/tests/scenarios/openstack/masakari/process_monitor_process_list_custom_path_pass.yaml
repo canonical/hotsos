@@ -1,0 +1,24 @@
+target-name: process_monitor_process_list.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-process-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    etc/masakarimonitors/masakarimonitors.conf: |
+      [process]
+      process_list_path = /var/lib/masakari/process_list.yaml
+    # this is the default path and is intentionally left invalid (not a
+    # list) to prove that it is not what gets inspected when a custom
+    # process_list_path has been configured.
+    etc/masakarimonitors/process_list.yaml: |
+      process_name: /usr/bin/nova-compute
+      start_command: systemctl start nova-compute
+      restart_command: systemctl restart nova-compute
+      run_as_root: true
+    var/lib/masakari/process_list.yaml: |
+      - process_name: /usr/bin/nova-compute
+        start_command: systemctl start nova-compute
+        restart_command: systemctl restart nova-compute
+        run_as_root: true
+# none expected since the configured (custom) path is valid and monitors nova-compute
+raised-issues:

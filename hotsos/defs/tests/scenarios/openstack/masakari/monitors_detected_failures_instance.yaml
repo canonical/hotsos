@@ -1,0 +1,17 @@
+target-name: monitors_detected_failures.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-instance-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    var/log/masakarimonitors/masakari-instancemonitor.log: |
+      2022-02-10 02:00:00.123 3771 INFO masakarimonitors.instancemonitor.libvirt_handler.callback [-] Libvirt Event: type=VM, hostname=compute1.ubuntu.com, uuid=1234-5678-90ab-cdef, time=2022-02-10 02:00:00.000000, event_id=LIFECYCLE, detail=STOPPED_FAILED)
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  OpenstackWarning: >-
+    masakari-instance-monitor has detected the following instance(s) as
+    failed (libvirt STOPPED_FAILED), logged on 2022-02-10:
+    1234-5678-90ab-cdef. This indicates Masakari has detected (and may have
+    triggered automated recovery for) a VM failure. Please verify the
+    affected instance(s).

@@ -1,0 +1,11 @@
+target-name: pacemaker_resource_failures.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii masakari-host-monitor 9.0.0-0ubuntu0.20.04.1 all
+      ii nova-compute 2:21.2.1-0ubuntu1 all
+    sos_commands/pacemaker/crm_status: |
+      Node List:
+        * Online: [ juju-04f1e3-0-lxd-5 juju-04f1e3-1-lxd-6 compute-5.maas ]
+# none expected since there are no offline nodes or failed fencing actions
+raised-issues:

@@ -123,6 +123,21 @@ NOVA_LOCK_HELD = """
 """.strip('\n')  # noqa
 
 
+EVENT_MASAKARI_ENGINE_LOG = r"""
+2022-03-09 14:53:04.467 9684 INFO masakari.engine.manager [req-1 - - - -] Processing notification 1f3a2b9c-0000-0000-0000-000000000001 of type: COMPUTE_HOST
+2022-03-09 14:53:05.001 9684 INFO masakari.engine.drivers.taskflow.base [req-1 - - - -] Flow 'instance_evacuate_engine' (aaaa-bbbb) transitioned into state 'RUNNING' from state 'PENDING'
+2022-03-09 14:55:10.001 9684 INFO masakari.engine.drivers.taskflow.base [req-1 - - - -] Flow 'instance_evacuate_engine' (aaaa-bbbb) transitioned into state 'SUCCESS' from state 'RUNNING'
+2022-03-09 14:55:11.001 9684 INFO masakari.engine.manager [req-1 - - - -] Notification 1f3a2b9c-0000-0000-0000-000000000001 exits with status: finished.
+2022-03-09 16:00:00.467 9684 INFO masakari.engine.manager [req-2 - - - -] Processing notification 1f3a2b9c-0000-0000-0000-000000000002 of type: PROCESS
+2022-03-09 16:00:02.001 9684 INFO masakari.engine.drivers.taskflow.base [req-2 - - - -] Flow 'process_recovery_engine' (cccc-dddd) transitioned into state 'FAILURE' from state 'RUNNING'
+2022-03-09 16:00:03.001 9684 ERROR masakari.engine.manager [req-2 - - - -] Failed to process notification '1f3a2b9c-0000-0000-0000-000000000002'. Reason: boom
+2022-03-09 16:00:03.002 9684 INFO masakari.engine.manager [req-2 - - - -] Notification 1f3a2b9c-0000-0000-0000-000000000002 exits with status: error.
+2022-03-10 09:00:00.467 9684 INFO masakari.engine.manager [req-3 - - - -] Processing notification 1f3a2b9c-0000-0000-0000-000000000003 of type: COMPUTE_HOST
+2022-03-10 09:00:05.001 9684 INFO masakari.engine.drivers.taskflow.base [req-3 - - - -] Flow 'instance_evacuate_engine' (eeee-ffff) transitioned into state 'SUCCESS' from state 'RUNNING'
+2022-03-10 09:00:06.001 9684 INFO masakari.engine.manager [req-3 - - - -] Notification 1f3a2b9c-0000-0000-0000-000000000003 exits with status: finished.
+"""  # noqa
+
+
 class TestOpenstackAgentEvents(TestOpenstackBase):
     """ Unit tests for OpenStack agent event checks. """
     def test_process_rpc_loop_results(self):
@@ -253,6 +268,30 @@ class TestOpenstackAgentEvents(TestOpenstackBase):
         for section_key in ['amp-missed-heartbeats', 'lb-failovers']:
             self.assertEqual(actual['agent-checks']["octavia"][section_key],
                              expected[section_key])
+
+    @utils.create_data_root({'var/log/masakari/masakari-engine.log':
+                             EVENT_MASAKARI_ENGINE_LOG,
+                             'sos_commands/date/date':
+                             'Thu Mar 10 18:00:00 UTC 2022'})
+    def test_run_masakari_engine_checks(self):
+        """ Test masakari-engine notification and workflow events. """
+        expected = {
+            'notification-processing': {
+                'COMPUTE_HOST': {'2022-03-09': 1, '2022-03-10': 1},
+                'PROCESS': {'2022-03-09': 1}},
+            'notification-status': {
+                'error': {'2022-03-09': 1},
+                'finished': {'2022-03-09': 1, '2022-03-10': 1}},
+            'recovery-workflows': {
+                'failure': {'process_recovery_engine': {'2022-03-09': 1}},
+                'success': {'instance_evacuate_engine': {
+                                '2022-03-09': 1, '2022-03-10': 1}}}}
+        with GlobalSearcher() as searcher:
+            inst = agent.events.MasakariEngineEventChecks(searcher)
+            inst.run()
+            actual = self.part_output_to_actual(inst.output)
+
+        self.assertEqual(actual['agent-checks']['masakari'], expected)
 
     @utils.create_data_root({'var/log/apache2/error.log':
                              EVENT_APACHE_CONN_REFUSED_LOG,

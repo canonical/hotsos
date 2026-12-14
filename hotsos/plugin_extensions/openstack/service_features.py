@@ -36,14 +36,18 @@ FEATURES = {'neutron': {
                                 'cpu_model',
                                 'cpu_model_extra_flags',
                                 'live_migration_permit_auto_converge',
-                                'live_migration_permit_post_copy']}}}
+                                'live_migration_permit_post_copy']}},
+            'masakarimonitors': {
+                'main': {
+                    'host': ['monitoring_driver']}}}
 
 # checked against neutron
 DEFAULTS = {'neutron': {'dhcp-agent': {
                             'enable_metadata_network': False,
                             'enable_isolated_metadata': False}},
             'nova': {'main': {'live_migration_permit_auto_converge': False,
-                              'live_migration_permit_post_copy': False}}}
+                              'live_migration_permit_post_copy': False}},
+            'masakarimonitors': {'main': {'monitoring_driver': 'default'}}}
 
 
 class ServiceFeatureChecks(OpenstackBase, OpenStackChecks):

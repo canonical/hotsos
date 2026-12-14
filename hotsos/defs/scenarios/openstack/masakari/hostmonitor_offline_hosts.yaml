@@ -1,0 +1,29 @@
+vars:
+  expr: '([\d-]+) ([\d:]+)\.\d{3} .+ ''(\S+)'' is ''offline'' \(current: ''\S+''\)\.'
+checks:
+  host_monitor_installed:
+    apt: masakari-host-monitor
+  has_offline_hosts:
+    input:
+      path: var/log/masakarimonitors/*.log
+    expr: $expr
+    constraints:
+      search-result-age-hours: 24
+conclusions:
+  hostmonitor_reports_offline_hosts:
+    decision:
+      - has_offline_hosts
+      - host_monitor_installed
+    raises:
+      type: OpenstackWarning
+      message: >-
+        masakari-hostmonitor has reported the following compute host(s) as
+        offline, logged on {dates}: {hosts}. This indicates Masakari has
+        detected (and may have triggered automated recovery for) a host
+        failure. Please verify whether the host(s) are genuinely down (check
+        for hardware failure, network/corosync connectivity issues or a
+        pacemaker/STONITH problem) and confirm whether instance evacuation
+        completed successfully.
+      format-dict:
+        hosts: '@checks.has_offline_hosts.search.results_group_3:unique_comma_join'
+        dates: '@checks.has_offline_hosts.search.results_group_1:unique_comma_join'

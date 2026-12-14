@@ -416,6 +416,44 @@ class OctaviaAgentEventChecks(OpenstackEventHandlerBase):
         return None
 
 
+class MasakariEngineEventsCallback(OpenstackEventCallbackBase):
+    """ Implements masakari-engine recovery workflow events callback. """
+    event_group = 'masakari'
+    event_names = ['notification-processing', 'notification-status',
+                   'recovery-workflows']
+
+    def __call__(self, event):
+        options = self.EventProcessingOptions(key_by_date=False)
+        if event.name != 'recovery-workflows':
+            return self.categorise_events(event, options=options) or None
+
+        # Group by final workflow state, then by workflow name.
+        by_state = {}
+        for r in event.results:
+            by_state.setdefault(r.get(4).lower(), []).append(
+                {'date': r.get(1), 'time': r.get(2), 'key': r.get(3)})
+
+        ret = {state: self.categorise_events(event, results=results,
+                                             options=options)
+               for state, results in by_state.items()}
+        return utils.sorted_dict(ret) or None
+
+
+class MasakariEngineEventChecks(OpenstackEventHandlerBase):
+    """ Implements masakari-engine events handler. """
+    summary_part_index = 16
+    event_group = 'masakari'
+
+    @summary_entry('agent-checks', get_min_available_entry_index() + 101)
+    def summary_agent_checks(self):
+        """Return masakari-engine event check results."""
+        out = self.run()
+        if out:
+            return {self.event_group: out}
+
+        return None
+
+
 class NovaComputeEventCallbacks(OpenstackEventCallbackBase):
     """  Process nova-compute events. """
     event_group = 'nova.nova-compute'

@@ -303,6 +303,8 @@ class TestOpenstackPluginCore(TestOpenstackBase):
                 'neutron',
                 'glance',
                 'masakari',
+                'masakarimonitors',
+                r'masakari-[a-z-]*monitor',
                 'ironic',
                 'amphora-\\S+',
                 'gnocchi',
@@ -328,6 +330,8 @@ class TestOpenstackPluginCore(TestOpenstackBase):
                 'python3?-horizon\\S*',
                 'haproxy',
                 'python3?-masakari\\S*',
+                'python3?-masakarimonitors\\S*',
+                'python3?-masakari-[a-z-]*monitor\\S*',
                 'python3?-barbican\\S*',
                 'python3?-cinder\\S*',
                 'python3?-os-brick',
@@ -838,6 +842,56 @@ class TestOpenstackServiceFeatures(TestOpenstackBase):
         actual_features = actual["features"]
         self.assertEqual(actual_features, expected)
         self.assertNotIn('dhcp-agent', actual_features['neutron'])
+
+    @utils.create_data_root(
+        {'sos_commands/systemd/systemctl_list-unit-files':
+         ('UNIT FILE STATE VENDOR PRESET\n'
+          'masakari-hostmonitor.service enabled enabled\n'
+          'masakari-processmonitor.service enabled enabled\n'),
+         'sos_commands/systemd/systemctl_list-units':
+         ('UNIT LOAD ACTIVE SUB DESCRIPTION\n'
+          'masakari-hostmonitor.service loaded active running Host\n'
+          'masakari-processmonitor.service loaded active running Proc\n')})
+    def test_masakarimonitors_services_and_log_paths(self):
+        """ Monitor services are discovered and their log paths reported. """
+        project = openstack_core.openstack.OSTProjectCatalog().masakarimonitors
+        self.assertEqual(sorted(project.services),
+                         ['masakari-hostmonitor', 'masakari-processmonitor'])
+        paths = dict(project.log_paths())
+        self.assertEqual(paths['masakari-hostmonitor'],
+                         ['var/log/masakarimonitors/'
+                          'masakari-hostmonitor.log'])
+
+    @utils.create_data_root({'sos_commands/dpkg/dpkg_-l':
+                             'ii  masakari-process-monitor  '
+                             '9.0.0-0ubuntu0.20.04.1  all  desc\n',
+                             'etc/masakarimonitors/masakarimonitors.conf':
+                             '[host]\nmonitoring_driver = consul\n'})
+    def test_get_service_features_masakari_monitors(self):
+        """
+        Test that monitoring_driver is reported from the masakari monitors
+        config.
+        """
+        inst = service_features.ServiceFeatureChecks()
+        actual = self.part_output_to_actual(inst.output)
+        expected = {'masakarimonitors': {'main': {
+                        'debug': False,
+                        'monitoring_driver': 'consul'}}}
+        self.assertEqual(actual["features"], expected)
+
+    @utils.create_data_root({'sos_commands/dpkg/dpkg_-l':
+                             'ii  masakari-process-monitor  '
+                             '9.0.0-0ubuntu0.20.04.1  all  desc\n',
+                             'etc/masakarimonitors/masakarimonitors.conf':
+                             '[process]\nprocess_list_path = /tmp/x\n'})
+    def test_get_service_features_masakari_monitoring_driver_default(self):
+        """ Test that the default monitoring_driver is reported if unset. """
+        inst = service_features.ServiceFeatureChecks()
+        actual = self.part_output_to_actual(inst.output)
+        expected = {'masakarimonitors': {'main': {
+                        'debug': False,
+                        'monitoring_driver': 'default'}}}
+        self.assertEqual(actual["features"], expected)
 
 
 class TestOpenstackCPUPinning(TestOpenstackBase):

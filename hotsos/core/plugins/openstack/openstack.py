@@ -671,10 +671,19 @@ class OSTProjectCatalog():
                  apt_api_packages=['masakari-api'],
                  systemd_services_info=OSTProjectSystemdHelperParams(
                                         masked_services=['masakari'],
-                                        extra_services=['apache2',
-                                                        'masakari-engine']),
+                                        extra_services=['apache2']),
                  log_path_overrides={'apache2':
                                      ['var/log/apache2/masakari_error.log']})
+        # Masakari monitors are a separate project to masakari itself with
+        # their own etc and log directories. Their services (e.g.
+        # masakari-hostmonitor) don't match the project name prefix so are
+        # registered as extra services.
+        self.add('masakarimonitors',
+                 config={'main': 'masakarimonitors.conf'},
+                 apt_core_alt=[r'masakari-[a-z-]*monitor'],
+                 systemd_services_info=OSTProjectSystemdHelperParams(
+                     extra_services=[rf'masakari-[a-z-]*monitor'
+                                     rf'{OSTProject.SVC_VALID_SUFFIX}']))
         self.add('octavia', config={'main': 'octavia.conf',
                                     'amphora': 'amphora-agent.conf'},
                  apt_api_packages=['octavia-api'],

@@ -1,6 +1,7 @@
 import os
 
 from hotsos.core.config import HotSOSConfig
+from hotsos.core.plugins.pacemaker import PacemakerBase
 from hotsos.plugin_extensions.pacemaker import summary
 from tests.unit import utils
 
@@ -55,6 +56,28 @@ class TestPacemakerSummary(TestPacemakerBase):
         inst = summary.PacemakerSummary()
         actual = self.part_output_to_actual(inst.output)
         self.assertEqual(actual["nodes"]["online"], expected)
+
+    def test_failed_fencing_actions_none(self):
+        """Test no failed fencing actions are reported by default."""
+        self.assertEqual(PacemakerBase().failed_fencing_actions, [])
+
+    @utils.create_data_root(
+        {'sos_commands/pacemaker/crm_status': """
+Node List:
+  * Online: [ juju-04f1e3-0-lxd-5 ]
+
+Failed Fencing Actions:
+  * reboot of node1 failed: delegate=juju-04f1e3-0-lxd-5, \
+client=pacemaker-controld.2112, origin=juju-04f1e3-0-lxd-5, \
+last-failed='Thu Feb 10 09:00:00 2022'
+  * off of node2 failed: delegate=juju-04f1e3-0-lxd-5, \
+client=pacemaker-controld.2112, origin=juju-04f1e3-0-lxd-5, \
+last-failed='Thu Feb 10 09:05:00 2022'
+"""})
+    def test_failed_fencing_actions_detected(self):
+        """Test detection of failed fencing actions for multiple nodes."""
+        self.assertEqual(PacemakerBase().failed_fencing_actions,
+                         ['node1', 'node2'])
 
 
 @utils.load_templated_tests('scenarios/pacemaker')

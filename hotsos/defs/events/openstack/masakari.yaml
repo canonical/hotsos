@@ -1,0 +1,19 @@
+# NOTE: for efficiency, do not capture time as subgroup unless actually necessary.
+masakari-engine:
+  input:
+    path: 'var/log/masakari/masakari-engine.log'
+  # Notifications are what trigger recovery workflows. Results are keyed by
+  # the notification type i.e. COMPUTE_HOST, VM or PROCESS.
+  notification-processing:
+    expr: '([\d-]+) ([\d:]+)\.\d{3} .+ Processing notification \S+ of type: (\S+)'
+    hint: 'Processing notification'
+  # Final status of each processed notification e.g. finished, error, failed,
+  # ignored.
+  notification-status:
+    expr: '([\d-]+) ([\d:]+)\.\d{3} .+ Notification \S+ exits with status: (\S+)\.'
+    hint: 'exits with status'
+  # Recovery workflows are taskflow flows whose final state is logged by the
+  # taskflow listener. The workflow is identified by the name of the flow.
+  recovery-workflows:
+    expr: '([\d-]+) ([\d:]+)\.\d{3} .+ Flow ''((?:instance_evacuate|instance_recovery|process_recovery)_engine)'' \(\S+\) transitioned into state ''(SUCCESS|FAILURE|REVERTED)'' from state'
+    hint: 'transitioned into state'
