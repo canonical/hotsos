@@ -1,5 +1,7 @@
+import os
 import re
 
+from hotsos.core.config import HotSOSConfig
 from hotsos.core.host_helpers import SYSCtlFactory
 from hotsos.core.plugins.kernel.common import KernelChecks
 from hotsos.core.plugins.kernel.config import SystemdConfig
@@ -18,6 +20,7 @@ from hotsos.core.plugins.kernel.netdata import (
 )
 from hotsos.core.plugins.kernel.sysfs import CPU
 from hotsos.core.plugintools import summary_entry
+from hotsos.core.search import create_constraint, FileSearcher, SearchDef
 
 
 class KernelSummary(KernelChecks):
@@ -230,3 +233,27 @@ class KernelSummary(KernelChecks):
     def summary_kdump():
         """Return all kernel crash dumps found in /var/crash."""
         return KdumpCrashes().summary or None
+
+    @staticmethod
+    @summary_entry("pcie-aer", 8)
+    def summary_pcie_aer():
+        """Count uncorrectable AER and recovery errors by PCI address."""
+        path = os.path.join(HotSOSConfig.data_root, 'var/log/kern.log')
+        if HotSOSConfig.use_all_logs:
+            path += '*'
+
+        searcher = FileSearcher(constraint=create_constraint(24, 0))
+        searcher.add(SearchDef(
+            r".* kernel: (?:\[[^\]]*\] )?\S+ "
+            r"([0-9a-fA-F]{4,8}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.\d): "
+            r"(?:(?:AER: )?PCIe Bus Error: severity=Uncorrect(?:ed|able) "
+            r"\((Fatal|Non-Fatal)\)|AER: ([Dd]evice recovery failed|"
+            r"can't recover \(no error_detected callback\)))",
+            tag='pcie-aer'), path)
+        counts = {}
+        for result in searcher.run().find_by_tag('pcie-aer'):
+            by_type = counts.setdefault(result.get(1), {})
+            event = (result.get(2) or result.get(3)).lower()
+            by_type[event] = by_type.get(event, 0) + 1
+
+        return counts or None

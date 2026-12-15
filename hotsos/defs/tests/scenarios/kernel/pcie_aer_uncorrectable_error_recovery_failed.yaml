@@ -1,0 +1,21 @@
+target-name: pcie_aer_uncorrectable_error.yaml
+data-root:
+  files:
+    # Recovery failed below port 0000:00:1c.0 after a fatal error.
+    var/log/kern.log: |
+      Feb 10 10:48:13 compute4 kernel: [1694413.621690] pcieport 0000:00:1c.0: AER: Uncorrected (Fatal) error received: 0000:3b:00.0
+      Feb 10 10:48:13 compute4 kernel: [1694413.621694] nvme 0000:3b:00.0: AER: PCIe Bus Error: severity=Uncorrected (Fatal), type=Inaccessible, (Unregistered Agent ID)
+      Feb 10 10:48:15 compute4 kernel: [1694415.621694] pcieport 0000:00:1c.0: AER: device recovery failed
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  KernelError:
+    - >-
+      The kernel logged 1 fatal uncorrectable PCIe AER error(s) for nvme
+      0000:3b:00.0. The affected PCIe link may become unreliable. Please see
+      pcie-aer in the kernel summary for counts by PCI address and check the
+      device, slot and firmware for hardware faults.
+    - >-
+      The kernel logged failed PCIe error recovery at 0000:00:1c.0. Please see
+      pcie-aer in the kernel summary for counts by PCI address and check
+      whether the affected devices still work.
