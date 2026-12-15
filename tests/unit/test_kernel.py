@@ -399,6 +399,25 @@ class TestKernelInfo(TestKernelBase):
         self.assertEqual(SystemdConfig().get('CPUAffinity'),
                          '0 1 2 3 8 9 10 11')
 
+    @utils.create_data_root({'var/log/kern.log':
+                             'Feb 08 10:50:15 compute4 kernel: '
+                             'nvme 0000:3b:00.0: PCIe Bus Error: '
+                             'severity=Uncorrectable (Fatal)\n'
+                             'Feb 10 10:50:13 compute4 kernel: '
+                             'nvme 0000:3b:00.0: PCIe Bus Error: '
+                             'severity=Uncorrectable (Non-Fatal)\n'
+                             'Feb 10 10:50:14 compute4 kernel: '
+                             'nvme 0000:3b:00.0: PCIe Bus Error: '
+                             'severity=Corrected\n'
+                             'Feb 10 10:50:15 compute4 kernel: '
+                             'nvme 0000:3b:00.0: AER: device recovery '
+                             'failed\n'})
+    def test_summary_pcie_aer(self):
+        """Only uncorrectable and recovery errors contribute to the count."""
+        self.assertEqual(
+            summary.KernelSummary.summary_pcie_aer(),
+            {'0000:3b:00.0': {'non-fatal': 1, 'device recovery failed': 1}})
+
     @mock.patch('hotsos.core.plugins.kernel.config.SystemdConfig.get',
                 lambda *args, **kwargs: '0-7,32-39')
     def test_info(self):

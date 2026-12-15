@@ -1,0 +1,28 @@
+target-name: pcie_aer_uncorrectable_error.yaml
+data-root:
+  files:
+    # Recovery fails because ahci has no error_detected callback. The
+    # failure is still an error and the device is named in a warning.
+    var/log/kern.log: |
+      2022-02-10T10:48:13.621690+00:00 compute4 kernel: pcieport 0000:3a:00.0: AER: Uncorrectable (Non-Fatal) error message received from 0000:3b:00.0
+      2022-02-10T10:48:13.621694+00:00 compute4 kernel: ahci 0000:3b:00.0: PCIe Bus Error: severity=Uncorrectable (Non-Fatal), type=Transaction Layer, (Requester ID)
+      2022-02-10T10:48:13.621700+00:00 compute4 kernel: ahci 0000:3b:00.0: AER: can't recover (no error_detected callback)
+      2022-02-10T10:48:13.621710+00:00 compute4 kernel: pcieport 0000:3a:00.0: AER: device recovery failed
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  KernelError: >-
+    The kernel logged failed PCIe error recovery at 0000:3a:00.0. Please see
+    pcie-aer in the kernel summary for counts by PCI address and check whether
+    the affected devices still work.
+  KernelWarning:
+    - >-
+      The kernel logged 1 non-fatal uncorrectable PCIe AER error(s) for ahci
+      0000:3b:00.0. These errors can interrupt PCIe transactions. Please see
+      pcie-aer in the kernel summary for counts by PCI address and check the
+      device, slot and firmware for hardware faults.
+    - >-
+      The kernel logged 'can't recover (no error_detected callback)' for ahci
+      0000:3b:00.0, so PCIe error recovery failed. Please see pcie-aer in the
+      kernel summary for counts by PCI address and check that these devices
+      still work.
