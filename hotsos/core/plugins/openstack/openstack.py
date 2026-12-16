@@ -554,8 +554,7 @@ class OSTProject():
 class OSTProjectCatalog():
     """ Catalog of Openstack projects tracked by this plugin. """
     # Services that are not actually openstack projects but are used by them
-    OST_SERVICES_DEPS = ['dnsmasq',
-                         r'(?:nfs-)?ganesha\S*',
+    OST_SERVICES_DEPS = [r'(?:nfs-)?ganesha\S*',
                          'haproxy',
                          rf"keepalived{OSTProject.SVC_VALID_SUFFIX}",
                          rf"vault{OSTProject.SVC_VALID_SUFFIX}",
