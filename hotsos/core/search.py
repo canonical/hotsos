@@ -64,20 +64,17 @@ class SearchConstraintSearchSince(_SearchConstraintSearchSince):
 
         super().__init__(*args, current_date=current_date, **kwargs)
 
-    def apply_to_line(self, *args, **kwargs):
-        if not os.path.isdir(os.path.join(HotSOSConfig.data_root,
-                                          'sos_commands')):
-            log.info("skipping line constraint since data_root is not a "
-                     "sosreport therefore files may be changing")
-            return True
-
-        return super().apply_to_line(*args, **kwargs)
-
     def apply_to_file(self, *args, **kwargs):
+        """
+        Searchkit constraints use a binary seek which will break if the file
+        contents change during a seek. Therefore we disable this for
+        non-sosreport.
+        """
         if not os.path.isdir(os.path.join(HotSOSConfig.data_root,
                                           'sos_commands')):
-            log.info("skipping file constraint since data_root is not a "
-                     "sosreport therefore files may be changing")
+            log.info("skipping apply_to_file constraint since data_root "
+                     "is not a sosreport therefore files may be changing "
+                     "which can break the binary seek")
             return 0
 
         return super().apply_to_file(*args, **kwargs)
