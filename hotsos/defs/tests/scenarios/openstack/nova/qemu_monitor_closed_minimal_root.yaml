@@ -1,0 +1,13 @@
+target-name: qemu_monitor_closed.yaml
+data-root:
+  files:
+    var/log/nova/nova-compute.log: |
+      2026-11-09 12:20:30.123 3456 ERROR nova.compute.manager [instance: 11111111-2222-3333-4444-555555555555] libvirt.libvirtError: internal error: process exited while connecting to monitor: 2026-11-09T12:20:29.123456Z qemu-system-x86_64: cannot allocate memory
+raised-issues:
+  OpenstackWarning: >-
+    nova-compute.log recorded QEMU monitor exits (process exited while
+    connecting to monitor) on 2026-11-09; guests may have failed to start
+    or migrate. Please read each error's remainder; please check QEMU/kernel
+    logs for OOM or segfaults. Please match tagged UUIDs to domain logs;
+    please correlate untagged lines by request ID/time; please check source
+    Nova and destination QEMU/kernel logs for migrations.

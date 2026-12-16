@@ -1,0 +1,32 @@
+vars:
+  # libvirt src/qemu/qemu_process.c qemuProcessReportLogError() reports
+  # VIR_ERR_INTERNAL_ERROR "<prefix>: <qemu log>" with one of these prefixes
+  # (qemu_monitor.c qemuMonitorIO(): 'qemu unexpectedly closed the monitor',
+  # "QEMU unexpectedly closed the monitor (vm='...')" since 9.4.0;
+  # qemu_process.c qemuProcessWaitForMonitor(): 'process exited while connecting
+  # to monitor'). Nova logs it in the 'Instance failed to spawn' traceback,
+  # in 'Live Migration failure: ...' and in oslo_messaging.rpc.server
+  # tracebacks.
+  expr_qemu_exited: '^([\d-]+) ([\d:]+)[\.,]\d{3,6} \d+ ERROR \S+ .*internal error: ((?i:qemu) unexpectedly closed the monitor|process exited while connecting to monitor)'
+checks:
+  qemu_monitor_closed:
+    input:
+      path: 'var/log/nova/nova-compute.log'
+    search:
+      expr: $expr_qemu_exited
+      hint: 'internal error: '
+conclusions:
+  openstack-nova-qemu-monitor-closed:
+    decision: qemu_monitor_closed
+    raises:
+      type: OpenstackWarning
+      message: >-
+        nova-compute.log recorded QEMU monitor exits ({reasons}) on {dates};
+        guests may have failed to start or migrate. Please read each error's
+        remainder; please check QEMU/kernel logs for OOM or segfaults. Please
+        match tagged UUIDs to domain logs; please correlate untagged lines by
+        request ID/time; please check source Nova and destination QEMU/kernel
+        logs for migrations.
+      format-dict:
+        dates: '@checks.qemu_monitor_closed.search.results_group_1:unique_comma_join'
+        reasons: '@checks.qemu_monitor_closed.search.results_group_3:unique_comma_join'
