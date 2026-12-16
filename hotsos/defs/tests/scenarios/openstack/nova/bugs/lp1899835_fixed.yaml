@@ -1,0 +1,11 @@
+target-name: lp1899835.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii  nova-common                     3:30.1.0-0ubuntu1              all          OpenStack Compute - common files
+    var/log/nova/nova-compute.log: |
+      2022-02-10 10:00:00.100 2768154 ERROR nova.compute.manager [None req-1 admin admin] [instance: 6e2f1d4a-1111-2222-3333-444455556666] Pre live migration failed at node2.maas: oslo_messaging.rpc.client.RemoteError: Remote error: ClientException
+      2022-02-10 10:00:01.200 2768154 WARNING nova.compute.manager [None req-1 admin admin] [instance: 6e2f1d4a-1111-2222-3333-444455556666] Ignoring exception while attempting to rollback volume connections for volume 4783ac90-8e2b-4830-a123-f4d20ba24ee6 on host node2.maas.
+  copy-from-original:
+    - sos_commands/date/date
+raised-bugs:

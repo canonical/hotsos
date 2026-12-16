@@ -1,0 +1,59 @@
+vars:
+  nova_version: '@hotsos.core.host_helpers.packaging.AptFactory.version:nova-common'
+checks:
+  # Source host of the live migration. pre_live_migration failed on the
+  # destination and the rollback then failed to remove the volume connection
+  # on the destination (nova ComputeManager._remove_remote_volume_connections).
+  has_1899835_src:
+    input:
+      path: 'var/log/nova/nova-compute.log'
+    search:
+      start: '([\d-]+) ([\d:]+)\.\d{3} \d+ ERROR nova\.compute\.manager .+Pre live migration failed at \S+'
+      end: '([\d-]+) ([\d:]+)\.\d{3} \d+ WARNING nova\.compute\.manager .+Ignoring exception while attempting to rollback volume connections for volume \S+ on host \S+'
+      constraints:
+        search-period-hours: 1
+        search-result-age-hours: 168  # 7 days
+  # Destination host of the live migration. pre_live_migration raised an
+  # exception to the source (shown by its frame in the RPC traceback) and the
+  # subsequent rollback failed to disconnect a volume (os-brick).
+  has_1899835_dst:
+    input:
+      path: 'var/log/nova/nova-compute.log'
+    search:
+      start: '([\d-]+) ([\d:]+)\.\d{3} \d+ ERROR oslo_messaging\.rpc\.server\s+File ".+/nova/compute/manager\.py", line \d+, in pre_live_migration'
+      end: '([\d-]+) ([\d:]+)\.\d{3} \d+ WARNING os_brick\.initiator\.connectors\.\S+ .+There were errors removing '
+      constraints:
+        search-period-hours: 1
+        search-result-age-hours: 168  # 7 days
+  pkg_is_vulnerable:
+    apt:
+      nova-common:
+        # upstream stable releases containing the fix: 29.2.2, 30.1.0,
+        # 31.0.1 and 32.0.0 (master).
+        - lt: '3:29.2.2'
+        - ge: '3:30.0.0'
+          lt: '3:30.1.0'
+        - ge: '3:31.0.0'
+          lt: '3:31.0.1'
+conclusions:
+  lp1899835:
+    decision:
+      and:
+        - pkg_is_vulnerable
+        - or:
+            - has_1899835_src
+            - has_1899835_dst
+    raises:
+      type: LaunchpadBug
+      bug-id: 1899835
+      message: >-
+        This host has a version of Nova ({version}) affected by a known bug
+        (LP#1899835) where a failed pre_live_migration causes the live
+        migration rollback to disconnect volumes on the destination host
+        that were never connected there or using the source connection info,
+        which can remove the devices of other instances. A failed pre live
+        migration followed by a failed volume disconnect was seen in the last
+        7 days. Please upgrade nova on all compute hosts to the latest
+        version and restart nova-compute to resolve this issue.
+      format-dict:
+        version: $nova_version

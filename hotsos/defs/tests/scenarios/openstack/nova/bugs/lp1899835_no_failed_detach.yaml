@@ -1,0 +1,10 @@
+target-name: lp1899835.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii  nova-common                     3:29.2.0-0ubuntu1.8              all          OpenStack Compute - common files
+    var/log/nova/nova-compute.log: |
+      2022-02-10 10:00:00.100 2768154 ERROR nova.compute.manager [None req-1 admin admin] [instance: 6e2f1d4a-1111-2222-3333-444455556666] Pre live migration failed at node2.maas: oslo_messaging.rpc.client.RemoteError: Remote error: ClientException
+  copy-from-original:
+    - sos_commands/date/date
+raised-bugs:
