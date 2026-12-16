@@ -6,8 +6,8 @@ Hotsos is plugin-oriented, providing easy access to the state of applications an
 
 ## Documentation
 
-Installation and Usage: https://hotsos.readthedocs.io/en/latest/how-to/index.html
+Installation and Usage: https://hotsos.readthedocs.io/how-to/index.html
 
-Contributing: https://hotsos.readthedocs.io/en/latest/how-to/contributing.html
+Contributing: https://hotsos.readthedocs.io/how-to/contributing.html
 
-Full documentation: https://hotsos.readthedocs.io/en/latest/
+Full documentation: https://hotsos.readthedocs.io
