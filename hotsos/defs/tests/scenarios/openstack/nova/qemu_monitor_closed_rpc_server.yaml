@@ -11,8 +11,8 @@ data-root:
 raised-issues:
   OpenstackWarning: >-
     nova-compute.log recorded QEMU monitor exits (qemu unexpectedly closed the
-    monitor) on 2022-02-10; guests may have failed to start or migrate. Please read
-    each error's remainder; please check QEMU/kernel logs for OOM or
-    segfaults. Please match tagged UUIDs to domain logs; please correlate
+    monitor) on 2022-02-10; guests may have failed to start or migrate. Please
+    read the full error in nova-compute.log and check QEMU/kernel logs for OOM
+    or segfaults. Please match tagged UUIDs to domain logs; please correlate
     untagged lines by request ID/time; please check source Nova and destination
     QEMU/kernel logs for migrations.

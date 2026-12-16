@@ -22,11 +22,11 @@ conclusions:
       type: OpenstackWarning
       message: >-
         nova-compute.log recorded QEMU monitor exits ({reasons}) on {dates};
-        guests may have failed to start or migrate. Please read each error's
-        remainder; please check QEMU/kernel logs for OOM or segfaults. Please
-        match tagged UUIDs to domain logs; please correlate untagged lines by
-        request ID/time; please check source Nova and destination QEMU/kernel
-        logs for migrations.
+        guests may have failed to start or migrate. Please read the full error
+        in nova-compute.log and check QEMU/kernel logs for OOM or segfaults.
+        Please match tagged UUIDs to domain logs; please correlate untagged
+        lines by request ID/time; please check source Nova and destination
+        QEMU/kernel logs for migrations.
       format-dict:
         dates: '@checks.qemu_monitor_closed.search.results_group_1:unique_comma_join'
         reasons: '@checks.qemu_monitor_closed.search.results_group_3:unique_comma_join'
