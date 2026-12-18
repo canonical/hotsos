@@ -1,0 +1,149 @@
+vars:
+  # Lines start with either a legacy syslog timestamp
+  # ("Feb 10 10:48:13 host kernel: [123.456] ...") or the RFC3339 one used
+  # by rsyslog on Ubuntu 24.04 and later ("2022-02-10T10:48:13.123456+00:00
+  # host kernel: ..."), where the kernel uptime may be absent.
+  # Reset requests from nvme_warn_reset(), nvme_timeout() and
+  # nvme_error_detected() in
+  # drivers/nvme/host/pci.c e.g.
+  #   nvme nvme0: controller is down; will reset: CSTS=0xffffffff, PCI_STATUS=0xffff
+  #   nvme nvme0: I/O 7 QID 0 timeout, reset controller  (before 6.8)
+  #   nvme nvme0: I/O tag 12 (000c) opcode 0x2 (I/O Cmd) QID 3 timeout, reset controller  (6.8+)
+  # The opcode name depends on CONFIG_NVME_VERBOSE_ERRORS (e.g. '(Read)').
+  # First stage 'timeout, aborting' lines are not matched. The driver logs
+  # 'timeout, disable controller' while connecting or already deleting; that
+  # line alone does not establish a probe or reset failure, so it is excluded
+  # from both warning and error signatures. Group 3 is the controller.
+  expr_reset: '^(\w{3,5}\s+\d{1,2}|\d{4}-\d{2}-\d{2})[T ]([\d:]+)\S* \S+ kernel: (?:\[[^\]]*\] )?nvme (nvme\d+): (?:controller is down; will reset|frozen state error detected, reset controller|I/O (?:tag )?\d+ (?:\(\w+\) )?(?:opcode \S+ \([^)]*\) )?QID \d+ timeout, reset controller)'
+  # Failure path of nvme_reset_work(), which before 6.2 also runs the
+  # initial probe, e.g.
+  #   nvme nvme0: Removing after probe failure status: -19  (before 6.2)
+  #   nvme nvme0: Disabling device after reset failure: -19  (6.2+, commit c7c16c5b1967)
+  expr_reset_failed: '^(\w{3,5}\s+\d{1,2}|\d{4}-\d{2}-\d{2})[T ]([\d:]+)\S* \S+ kernel: (?:\[[^\]]*\] )?nvme (nvme\d+): (?:Removing after probe failure status|Disabling device after reset failure): -?\d+'
+# Keep the journal export shared between the reset and failure searches.
+input:
+  command: journalctl
+  options:
+    kwargs:
+      opts: SYSLOG_IDENTIFIER=kernel
+checks:
+  nvme_reset_file:
+    input:
+      - var/log/kern.log
+      - sos_commands/logs/journalctl_--no-pager*
+    search:
+      expr: $expr_reset
+      constraints:
+        search-result-age-hours: 24
+  nvme_reset_journal:
+    search:
+      expr: $expr_reset
+      constraints:
+        search-result-age-hours: 24
+  nvme_reset_failed_file:
+    input:
+      - var/log/kern.log
+      - sos_commands/logs/journalctl_--no-pager*
+    search:
+      expr: $expr_reset_failed
+      constraints:
+        search-result-age-hours: 24
+  nvme_reset_failed_journal:
+    search:
+      expr: $expr_reset_failed
+      constraints:
+        search-result-age-hours: 24
+conclusions:
+  nvme-controller-reset-failed-file:
+    decision:
+      - nvme_reset_failed_file
+      - not: nvme_reset_failed_journal
+    raises:
+      type: KernelError
+      message: >-
+        The kernel logged NVMe initialisation or reset failures for {ctrls} on
+        {dates}, leaving those controllers unavailable at the time. Please use
+        'nvme list' to check which drives are still visible. Please see
+        smartctl.unhealthy-disks in the storage summary when available.
+      format-dict:
+        ctrls: '@checks.nvme_reset_failed_file.search.results_group_3:unique_comma_join'
+        dates: '@checks.nvme_reset_failed_file.search.results_group_1:unique_comma_join'
+  nvme-controller-reset-failed-journal:
+    decision:
+      - nvme_reset_failed_journal
+      - not: nvme_reset_failed_file
+    raises:
+      type: KernelError
+      message: >-
+        The kernel journal recorded NVMe initialisation or reset failures for
+        {ctrls} on {dates}, leaving those controllers unavailable at the time.
+        Please use 'nvme list' to check which drives are still visible. Please
+        see smartctl.unhealthy-disks in the storage summary when available.
+      format-dict:
+        ctrls: '@checks.nvme_reset_failed_journal.search.results_group_3:unique_comma_join'
+        dates: '@checks.nvme_reset_failed_journal.search.results_group_1:unique_comma_join'
+  nvme-controller-reset-failed-both:
+    decision:
+      - nvme_reset_failed_file
+      - nvme_reset_failed_journal
+    raises:
+      type: KernelError
+      message: >-
+        The kernel logged NVMe initialisation or reset failures for
+        {file_ctrls} on {file_dates} in text logs and for {ctrls} on {dates} in
+        the journal. Please use 'nvme list' to check which drives are still
+        visible. Please see smartctl.unhealthy-disks in the storage summary
+        when available.
+      format-dict:
+        ctrls: '@checks.nvme_reset_failed_journal.search.results_group_3:unique_comma_join'
+        dates: '@checks.nvme_reset_failed_journal.search.results_group_1:unique_comma_join'
+        file_ctrls: '@checks.nvme_reset_failed_file.search.results_group_3:unique_comma_join'
+        file_dates: '@checks.nvme_reset_failed_file.search.results_group_1:unique_comma_join'
+  nvme-controller-reset-file:
+    decision:
+      - nvme_reset_file
+      - not: nvme_reset_journal
+    raises:
+      type: KernelWarning
+      message: >-
+        The kernel logged NVMe reset attempts for {ctrls} on {dates}. Please
+        use 'nvme list' to identify the affected controller. Please check its
+        health with 'nvme smart-log /dev/nvme0', replacing the example nvme0
+        with each affected controller. Please see smartctl.unhealthy-disks in
+        the storage summary when available.
+      format-dict:
+        ctrls: '@checks.nvme_reset_file.search.results_group_3:unique_comma_join'
+        dates: '@checks.nvme_reset_file.search.results_group_1:unique_comma_join'
+  nvme-controller-reset-journal:
+    decision:
+      - nvme_reset_journal
+      - not: nvme_reset_file
+    raises:
+      type: KernelWarning
+      message: >-
+        The kernel journal recorded NVMe reset attempts for {ctrls} on
+        {dates}. Please use 'nvme list' to identify the affected controller.
+        Please check its health with 'nvme smart-log /dev/nvme0', replacing
+        the example nvme0 with each affected controller. Please see
+        smartctl.unhealthy-disks in the storage summary when available.
+      format-dict:
+        ctrls: '@checks.nvme_reset_journal.search.results_group_3:unique_comma_join'
+        dates: '@checks.nvme_reset_journal.search.results_group_1:unique_comma_join'
+  nvme-controller-reset-both:
+    decision:
+      - nvme_reset_file
+      - nvme_reset_journal
+    raises:
+      type: KernelWarning
+      message: >-
+        The kernel logged NVMe reset attempts for {file_ctrls} on {file_dates}
+        in text logs and for {ctrls} on {dates} in the journal. Please use
+        'nvme list' to identify the affected controller. Please check its
+        health with 'nvme smart-log /dev/nvme0', replacing the example nvme0
+        with each affected controller. Please see smartctl.unhealthy-disks in
+        the storage summary when available.
+      format-dict:
+        ctrls: '@checks.nvme_reset_journal.search.results_group_3:unique_comma_join'
+        dates: '@checks.nvme_reset_journal.search.results_group_1:unique_comma_join'
+        file_ctrls: '@checks.nvme_reset_file.search.results_group_3:unique_comma_join'
+        file_dates: '@checks.nvme_reset_file.search.results_group_1:unique_comma_join'

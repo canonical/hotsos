@@ -1,0 +1,21 @@
+target-name: nvme_controller_reset.yaml
+data-root:
+  files:
+    # Format before 6.2.
+    var/log/kern.log: |
+      Feb 10 10:28:35 host1 kernel: [1694413.621694] nvme nvme0: I/O 7 QID 0 timeout, reset controller
+      Feb 10 10:29:36 host1 kernel: [1694474.621694] nvme nvme0: Removing after probe failure status: -19
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  KernelError: >-
+    The kernel logged NVMe initialisation or reset failures for nvme0 on Feb
+    10, leaving those controllers unavailable at the time. Please use 'nvme
+    list' to check which drives are still visible. Please see
+    smartctl.unhealthy-disks in the storage summary when available.
+  KernelWarning: >-
+    The kernel logged NVMe reset attempts for nvme0 on Feb 10. Please use
+    'nvme list' to identify the affected controller. Please check its health
+    with 'nvme smart-log /dev/nvme0', replacing the example nvme0 with each
+    affected controller. Please see smartctl.unhealthy-disks in the storage
+    summary when available.

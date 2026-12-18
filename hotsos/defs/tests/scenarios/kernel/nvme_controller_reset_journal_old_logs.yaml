@@ -1,0 +1,22 @@
+target-name: nvme_controller_reset.yaml
+mock:
+  patch.object:
+    # The test harness removes the per-test output directory. Preserve the
+    # mocked file until it is searched even when its mtime has not ticked.
+    hotsos.core.host_helpers.cli.cli.CLIHelperFile:
+      kwargs:
+        attribute: __exit__
+        return_value: false
+    hotsos.core.host_helpers.cli.cli.JournalctlBinFileCmd:
+      kwargs:
+        attribute: __call__
+        return_value.source: null
+        return_value.value:
+          - |
+            2022-02-09T10:30:35+0000 host1 kernel: nvme nvme1: controller is down; will reset: CSTS=0xffffffff, PCI_STATUS=0xffff
+            2022-02-09T10:31:37+0000 host1 kernel: nvme nvme1: Disabling device after reset failure: -19
+data-root:
+  files:
+    sos_commands/date/date: |
+      Thu Feb 10 16:19:17 UTC 2022
+raised-issues:
