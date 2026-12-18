@@ -1,0 +1,22 @@
+target-name: nvme_controller_reset.yaml
+data-root:
+  files:
+    # 6.2+ format: nvme0 recovers from its reset, nvme1 does not.
+    sos_commands/logs/journalctl_--no-pager_--since_2022-02-10: |
+      Feb 10 10:28:35 host1 kernel: [1694413.621694] nvme nvme0: I/O tag 12 (000c) opcode 0x2 (I/O Cmd) QID 3 timeout, reset controller
+      2022-02-10T10:30:35.123456+00:00 host1 kernel: nvme nvme1: controller is down; will reset: CSTS=0xffffffff, PCI_STATUS=0xffff
+      2022-02-10T10:31:37.123456+00:00 host1 kernel: nvme nvme1: Disabling device after reset failure: -19
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  KernelError: >-
+    The kernel logged NVMe initialisation or reset failures for nvme1 on
+    2022-02-10, leaving those controllers unavailable at the time. Please use
+    'nvme list' to check which drives are still visible. Please see
+    smartctl.unhealthy-disks in the storage summary when available.
+  KernelWarning: >-
+    The kernel logged NVMe reset attempts for nvme0, nvme1 on 2022-02-10, Feb
+    10. Please use 'nvme list' to identify the affected controller. Please
+    check its health with 'nvme smart-log /dev/nvme0', replacing the example
+    nvme0 with each affected controller. Please see smartctl.unhealthy-disks
+    in the storage summary when available.
