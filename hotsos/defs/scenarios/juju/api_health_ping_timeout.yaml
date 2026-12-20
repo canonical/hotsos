@@ -1,0 +1,25 @@
+vars:
+  # 'health ping timed out after <timeout>' from the Juju API client monitor
+  # (api/monitor.go, logger juju.api). Group 1 is the date and group 2 the time.
+  expr_ping_timeout: '([\d-]+) ([\d:]+) (?:ERROR|WARNING) juju\.api monitor\.go:\d+ health ping timed out after \S+'
+checks:
+  ping_timeout:
+    input:
+      path:
+        - 'var/log/juju/machine-[0-9]*.log'
+        - 'var/log/juju/unit-*.log'
+    expr: $expr_ping_timeout
+    hint: 'health ping timed out'
+conclusions:
+  juju-api-health-ping-timeout:
+    decision: ping_timeout
+    raises:
+      type: JujuWarning
+      message: >-
+        Juju agent logs contain {count} 'health ping timed out' message(s)
+        on {dates}. The monitor marked the API connection as broken. Please check
+        the surrounding agent logs to identify the endpoint and whether
+        the connection was re-established.
+      format-dict:
+        count: '@checks.ping_timeout.search.num_results'
+        dates: '@checks.ping_timeout.search.results_group_1:unique_comma_join'
