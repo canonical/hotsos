@@ -1,0 +1,18 @@
+target-name: qemu_monitor_closed.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii  nova-common                          3:25.2.1-0ubuntu2.7~cloud0                           all          OpenStack Compute - common files
+    var/log/nova/nova-compute.log: |
+      2022-02-10 11:02:03,456789 3456 ERROR oslo_messaging.rpc.server [req-aaaa bbbb cccc - - -] Exception during message handling
+      2022-02-10 11:02:03,456789 3456 ERROR oslo_messaging.rpc.server libvirt.libvirtError: internal error: qemu unexpectedly closed the monitor: 2022-02-10T11:02:03.001234Z qemu-system-x86_64: cannot set up guest memory 'pc.ram': Cannot allocate memory
+  copy-from-original:
+    - sos_commands/date/date
+raised-issues:
+  OpenstackWarning: >-
+    nova-compute.log recorded QEMU monitor exits (qemu unexpectedly closed the
+    monitor) on 2022-02-10; guests may have failed to start or migrate. Please
+    read the full error in nova-compute.log and check QEMU/kernel logs for OOM
+    or segfaults. Please match tagged UUIDs to domain logs; please correlate
+    untagged lines by request ID/time; please check source Nova and destination
+    QEMU/kernel logs for migrations.
