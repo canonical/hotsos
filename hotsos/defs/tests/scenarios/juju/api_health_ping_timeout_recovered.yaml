@@ -10,7 +10,7 @@ data-root:
     - sos_commands/date/date
 raised-issues:
   JujuWarning: >-
-    Juju agent logs contain 1 'health ping timed out' message(s) on
-    2022-02-10. The monitor marked the API connection as broken. Please check the
-    surrounding agent logs to identify the endpoint and whether the
-    connection was re-established.
+    Juju agent logs contain 1 'health ping timed out' message(s).
+    Latest timeout date: 2022-02-10. The monitor marked the API connection as broken.
+    Please check the surrounding agent logs to identify the endpoint and
+    whether the connection was re-established.

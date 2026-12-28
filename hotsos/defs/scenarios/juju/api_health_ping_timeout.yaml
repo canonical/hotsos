@@ -16,10 +16,10 @@ conclusions:
     raises:
       type: JujuWarning
       message: >-
-        Juju agent logs contain {count} 'health ping timed out' message(s)
-        on {dates}. The monitor marked the API connection as broken. Please check
-        the surrounding agent logs to identify the endpoint and whether
-        the connection was re-established.
+        Juju agent logs contain {count} 'health ping timed out' message(s).
+        Latest timeout date: {latest_date}. The monitor marked the API
+        connection as broken. Please check the surrounding agent logs to
+        identify the endpoint and whether the connection was re-established.
       format-dict:
         count: '@checks.ping_timeout.search.num_results'
-        dates: '@checks.ping_timeout.search.results_group_1:unique_comma_join'
+        latest_date: '@checks.ping_timeout.search.results_group_1:max'
