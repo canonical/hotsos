@@ -1,0 +1,14 @@
+target-name: lp1899835.yaml
+data-root:
+  files:
+    sos_commands/dpkg/dpkg_-l: |
+      ii  nova-common                     3:29.2.0-0ubuntu1.8              all          OpenStack Compute - common files
+    var/log/nova/nova-compute.log: |
+      2022-02-10 10:00:00.100 1234 ERROR oslo_messaging.rpc.server [None req-1 admin admin] Exception during message handling: nova.exception.InvalidInput: Invalid input received
+      2022-02-10 10:00:00.101 1234 ERROR oslo_messaging.rpc.server Traceback (most recent call last):
+      2022-02-10 10:00:00.101 1234 ERROR oslo_messaging.rpc.server   File "/usr/lib/python3/dist-packages/nova/compute/manager.py", line 8802, in detach_volume
+      2022-02-10 10:00:00.101 1234 ERROR oslo_messaging.rpc.server     driver_bdm.save()
+      2022-02-10 10:00:05.300 1234 WARNING os_brick.initiator.connectors.fibre_channel [None req-1 admin admin] There were errors removing ['/dev/disk/by-path/pci-0000:3b:00.0-fc-0x500a09848a1b2c3d-lun-1'], leftovers may remain in the system
+  copy-from-original:
+    - sos_commands/date/date
+raised-bugs:
