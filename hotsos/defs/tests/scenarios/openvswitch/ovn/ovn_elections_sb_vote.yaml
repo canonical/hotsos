@@ -1,0 +1,14 @@
+target-name: ovn_elections.yaml
+data-root:
+  files:
+    var/log/ovn/ovsdb-server-sb.log: |-
+      2022-02-10T15:50:11.414Z|19750|raft|INFO|term 2873: starting election (vote)
+      2022-02-10T15:51:11.414Z|19751|raft|INFO|term 2874: 1500 ms timeout expired, starting election (vote)
+      2022-02-10T15:52:11.414Z|19752|raft|INFO|term 2875: 1500 ms timeout expired, starting election (vote)
+      2022-02-10T15:53:11.414Z|19753|raft|INFO|term 2876: 1500 ms timeout expired, starting election (vote)
+      2022-02-10T15:54:11.414Z|19754|raft|INFO|term 2877: 1500 ms timeout expired, starting election (vote)
+raised-issues:
+  OVNWarning: >-
+    The OVN SB database is experiencing frequent raft elections. This can have
+    an impact on the performance of the cloud and might indicate an issue with
+    the ovn-central cluster. Please investigate.

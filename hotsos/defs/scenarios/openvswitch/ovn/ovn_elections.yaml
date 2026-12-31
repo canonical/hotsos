@@ -2,7 +2,7 @@ checks:
   sb_ovn_elections:
     input: 'openvswitch:ovn/ovsdb-server-sb.log'
     search:
-      expr: '([\d-]+)T([\d:]+)\.\d+Z.+\|raft\|INFO\|term ([0-9]+):\s(([0-9]+) ms timeout expired, )?starting election$'
+      expr: '([\d-]+)T([\d:]+)\.\d+Z.+\|raft\|INFO\|term ([0-9]+):\s(([0-9]+) ms timeout expired, )?starting election(?: \(vote\))?$'
       constraints:
         min-results: 5
         search-period-hours: 1
@@ -10,7 +10,7 @@ checks:
   nb_ovn_elections:
     input: 'openvswitch:ovn/ovsdb-server-nb.log'
     search:
-      expr: '([\d-]+)T([\d:]+)\.\d+Z.+\|raft\|INFO\|term ([0-9]+):\s(([0-9]+) ms timeout expired, )?starting election$'
+      expr: '([\d-]+)T([\d:]+)\.\d+Z.+\|raft\|INFO\|term ([0-9]+):\s(([0-9]+) ms timeout expired, )?starting election(?: \(vote\))?$'
       constraints:
         min-results: 5
         search-period-hours: 1
